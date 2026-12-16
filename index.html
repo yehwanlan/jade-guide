@@ -75,6 +75,20 @@ h1 em{font-style:normal;color:var(--jade)}
 .btn.solid{background:var(--jade);border-color:var(--jade);color:#fff}
 .btn.solid:hover{background:var(--jade-d);color:#fff}
 .btns{gap:6px;margin-left:auto}
+.flaw-note{flex-basis:100%;margin:2px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:10px;padding:8px 12px}
+.flaw-note b{color:var(--ink)}
+.annot{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.alabel{position:absolute;pointer-events:none;background:rgba(14,20,17,.78);color:#fff;font-size:12.5px;padding:3px 10px;border-radius:8px;white-space:nowrap;line-height:1.55;transform:translate(0,-50%);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.alabel.left{transform:translate(-100%,-50%)}
+.alabel.center{transform:translate(-50%,-50%)}
+.alabel[hidden]{display:none}
+.crackcmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.crackcmp figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.crackcmp img{width:100%;aspect-ratio:4/3;display:block;object-fit:cover;background:#2a2e2c}
+.crackcmp figcaption{padding:8px 12px 10px;font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.crackcmp figcaption b{display:block;color:var(--ink);font-size:14.5px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tbl-wrap.vs td:first-child{white-space:nowrap}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 6px}
 .group{padding:2px 0 10px;border-bottom:1px dashed var(--line);margin-bottom:12px}
@@ -212,17 +226,16 @@ footer p{margin:4px 0}
   .lab-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "read"}
   .stage-box{position:sticky;top:54px;z-index:10;background:var(--paper);padding:8px 0 6px;margin:-8px 0 0}
   .stage{aspect-ratio:16/10.5}
-  .stage-opts{gap:8px 12px}
+  .stage-opts{display:none;gap:8px 12px}
+  .stage-opts.mobile-show{display:flex}
   .readout{grid-template-columns:1fr}
   .cards4,.four,.flaws,ol.check{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmp,.crackcmp{grid-template-columns:repeat(2,minmax(0,1fr))}
   .twocol,.lights{grid-template-columns:1fr}
 }
 @media (max-width:620px){
   .wrap{padding:0 14px}
   .hero{padding:28px 0 14px}
-  .stage-opts{display:none}
-  .stage-opts.mobile-show{display:flex}
   .lightbar{margin-bottom:8px}
   .seg button{padding:6px 9px;font-size:13.5px}
   .int{display:none}
@@ -232,9 +245,10 @@ footer p{margin:4px 0}
   .hint{display:none}
 }
 .mobile-opts{display:none}
-@media (max-width:620px){
-  .mobile-opts{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px}
+@media (max-width:1020px){
+  .mobile-opts{display:block;border-bottom:1px dashed var(--line);padding:0 0 12px;margin-bottom:12px}
   .mobile-opts .opt{flex-wrap:wrap;margin:4px 0}
+  .mobile-opts .btns{margin-left:0}
 }
 </style>
 </head>
@@ -284,6 +298,8 @@ footer p{margin:4px 0}
         </div>
         <div class="stage">
           <canvas id="gl" tabindex="0" aria-label="翡翠即時模擬畫面，可用方向鍵移動光源"></canvas>
+          <svg class="annot" id="annot" aria-hidden="true"></svg>
+          <div class="alabel" id="alabel" hidden></div>
           <div class="badge" id="badge"></div>
           <div class="hint" id="hint"></div>
           <div class="nogl" id="nogl" hidden>你的瀏覽器不支援 WebGL，無法顯示即時模擬；下方的圖文說明仍可閱讀。</div>
@@ -293,6 +309,7 @@ footer p{margin:4px 0}
           <div class="opt"><span>底</span><div class="seg sm" data-key="bg"><button data-v="text" aria-pressed="true">白紙文字</button><button data-v="paper" aria-pressed="false">白紙</button><button data-v="velvet" aria-pressed="false">黑絨布</button><button data-v="skin" aria-pressed="false">手掌</button></div></div>
           <div class="opt"><span>紋裂</span><div class="seg sm" data-key="crack"><button data-v="0" aria-pressed="true">無</button><button data-v="1" aria-pressed="false">石紋</button><button data-v="2" aria-pressed="false">裂</button></div></div>
           <div class="opt btns"><button class="btn" id="btn-seed" title="換一組隨機的紋理、色根與裂的位置">⟳ 換一塊</button><button class="btn" id="btn-reset">重設</button></div>
+          <p class="flaw-note" id="flaw-note" hidden></p>
         </div>
       </div>
 
@@ -603,6 +620,29 @@ footer p{margin:4px 0}
       <div class="fcard"><h4>翠性（蒼蠅翅）</h4><p>晶體解理面反光形成的小片閃光，又稱「蒼蠅翅」「沙星」。豆種明顯、玻璃種幾乎看不見，是天然翡翠的特徵之一。</p></div>
     </div>
 
+    <h3 class="sub">紋與裂怎麼分？</h3>
+    <p class="sec-lead">兩者都是「線」，但本質完全不同：紋是已經長好的舊傷，裂是還開著的縫。看貨時最實用的分法是<b>打燈</b>：光能不能穿過去。</p>
+    <div class="crackcmp">
+      <figure><img data-thumb="f-vein-n" alt="石紋在自然光下"><figcaption><b>石紋・自然光</b>成組的細白絲，斷斷續續、近乎平行</figcaption></figure>
+      <figure><img data-thumb="f-vein-t" alt="石紋在強光打燈下"><figcaption><b>石紋・打燈</b>紋路變清楚，但光線照樣穿過去</figcaption></figure>
+      <figure><img data-thumb="f-crack-n" alt="裂在自然光下"><figcaption><b>裂・自然光</b>從邊緣進來的一條線，裂口泛黃，裂面會反光</figcaption></figure>
+      <figure><img data-thumb="f-crack-t" alt="裂在強光打燈下"><figcaption><b>裂・打燈</b>光被裂擋住：靠燈一側亮、另一側暗</figcaption></figure>
+    </div>
+    <div class="tbl-wrap vs">
+      <table>
+        <thead><tr><th></th><th>石紋（紋）</th><th>裂</th></tr></thead>
+        <tbody>
+          <tr><td>本質</td><td>形成過程中的裂隙，後來被礦物重新充填、已經癒合</td><td>開放的裂隙，結構真的斷開</td></tr>
+          <tr><td>外觀</td><td>細如髮絲，常成組、近乎平行、斷斷續續，偏白或半透明</td><td>一條較明確的線，常從邊緣往內延伸，可能分岔；裂口易積髒呈黃褐色（俗稱髒裂）</td></tr>
+          <tr><td>轉動角度</td><td>幾乎不反光</td><td>裂面像一片薄鏡子，特定角度會閃一下，有時帶彩虹色</td></tr>
+          <tr><td>打燈</td><td>光線可以穿過，紋路兩側亮度差不多</td><td>光線被截斷：靠燈一側亮、另一側明顯變暗</td></tr>
+          <tr><td>表面觸感</td><td>摸不到，指甲刮過很順</td><td>延伸到表面時，指甲輕刮可能有卡感</td></tr>
+          <tr><td>影響</td><td>多半只影響美觀，對耐久影響小</td><td>影響耐久與價值，手鐲上的裂尤其要小心</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="btnrow"><button class="btn solid" data-flaw="1">在模擬器看石紋</button><button class="btn solid" data-flaw="2">在模擬器看裂</button></div>
+
     <div class="tbl-wrap">
       <table>
         <thead><tr><th>類別</th><th>處理方式</th><th>常見特徵</th></tr></thead>
@@ -662,6 +702,7 @@ uniform float uGrain;uniform float uWater;uniform float uCotton;
 uniform vec3 uSigma;uniform float uSat;uniform float uBright;uniform float uEven;uniform float uCover;uniform float uCrack;
 uniform vec3 uAmb;uniform vec3 uKey;uniform vec3 uKeyDir;uniform vec3 uFlashCol;uniform float uFlash;
 uniform vec3 uWB;uniform float uPercSat;uniform float uFlatter;uniform vec2 uPtr;
+uniform vec2 uCkA;uniform vec2 uCkB;uniform vec2 uCkM;uniform vec2 uCkBr;uniform vec3 uVein;uniform float uSlant;
 uniform sampler2D uBg;
 
 float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
@@ -703,6 +744,15 @@ float segHit(vec2 a,vec2 b,vec2 c,vec2 d){
  vec2 ca=c-a;float t=(ca.x*s.y-ca.y*s.x)/den;float u=(ca.x*r.y-ca.y*r.x)/den;
  return step(0.,t)*step(t,1.)*step(0.,u)*step(u,1.);
 }
+/* 裂：帶鋸齒擺動的線段，回傳 (距離, 沿線位置t, 帶號側向距離) */
+vec3 crackSeg(vec2 p,vec2 a,vec2 b,float sd){
+ vec2 ab=b-a;float L=length(ab);vec2 d=ab/L;vec2 n=vec2(-d.y,d.x);
+ float t=dot(p-a,d)/L;float tc=clamp(t,0.,1.);
+ float w=.03*(fbm3(vec2(tc*L*4.+sd,sd*.7))-.5)+.011*(vnoise(vec2(tc*L*45.,sd))-.5)+.004*(vnoise(vec2(tc*L*140.,sd+3.))-.5);
+ float s=dot(p-a,n)-w;
+ float dist=t<0.?length(p-a):(t>1.?length(p-b):abs(s));
+ return vec3(dist,t,s);
+}
 void main(){
  float scl=min(uRes.x,uRes.y)*.5*uZoom;
  vec2 p=(gl_FragCoord.xy-.5*uRes)/scl;
@@ -729,9 +779,53 @@ void main(){
  float dots=smoothstep(.8,.94,vnoise(p*36.+uSeed*5.))*uCotton;
  float streak=smoothstep(.58,.8,fbm3(vec2(p.x*1.4+p.y*.7,p.y*7.-p.x*1.8)+uSeed*2.3))*uCotton;
  float cot=clamp(cloud+dots*.45+streak*.45,0.,1.);
+ /* 紋・裂 */
+ float vein=0.,ckLine=0.,ckBand=0.,ckStain=0.,ckFlash=0.,ckT=0.,ckS=0.,crackSide=1.;
+ if(uCrack>.5&&uCrack<1.5){
+  /* 石紋：成組、近乎平行、斷斷續續的細絲，已癒合 */
+  vec2 q=p-uVein.xy;float ca=cos(uVein.z),sa=sin(uVein.z);
+  float v=ca*q.x+sa*q.y,u=-sa*q.x+ca*q.y;
+  float uu=u+.10*(fbm3(vec2(v*1.3,uSeed*5.))-.5)+.02*(vnoise(vec2(v*7.,uSeed*9.))-.5);
+  float k=uu*15.;float id=floor(k);
+  float f=(fract(k)-.5-(hash12(vec2(id,uSeed*17.))*.6-.3))/15.;
+  float wl=max(.0026+.003*vnoise(vec2(v*5.,id)),px*.7);
+  float line=exp(-f*f/(wl*wl))*.6+exp(-f*f/(12.*wl*wl))*.4;
+  float seg=smoothstep(.33,.56,vnoise(vec2(id*3.7+uSeed*11.,v*1.9)))*(.55+.45*vnoise(vec2(v*9.,id*1.3)));
+  float band=exp(-u*u/.05)*(1.-smoothstep(.45,.8,abs(v)));
+  vein=line*seg*band*step(.22,hash12(vec2(id,7.+uSeed)));
+  /* 更細、更淡的一組細絲 */
+  float k2=uu*34.+.37;float id2=floor(k2);
+  float f2=(fract(k2)-.5-(hash12(vec2(id2,uSeed*5.+2.))*.6-.3))/34.;
+  float w2=max(.0018,px*.6);
+  float seg2=smoothstep(.45,.65,vnoise(vec2(id2*5.1+uSeed*7.,v*3.1)));
+  vein+=exp(-f2*f2/(w2*w2))*seg2*band*.45*step(.35,hash12(vec2(id2,3.+uSeed)));
+ }else if(uCrack>1.5){
+  /* 裂：從邊緣往內延伸、可能分岔的開放裂隙 */
+  vec3 c1=crackSeg(p,uCkA,uCkB,uSeed*13.);
+  vec3 c2=crackSeg(p,uCkM,uCkBr,uSeed*29.+5.);
+  bool m1=c1.x<c2.x;
+  vec3 c=m1?c1:c2;
+  vec2 dd=m1?normalize(uCkB-uCkA):normalize(uCkBr-uCkM);
+  vec2 ckN=vec2(-dd.y,dd.x);ckT=c.y;ckS=c.z;
+  float taper=m1?mix(1.,.25,smoothstep(.45,1.,c.y)):mix(.75,.15,smoothstep(.2,1.,c.y));
+  float inside=step(0.,c.y)*step(c.y,1.);
+  ckLine=exp(-c.x/((.0018+px*.5)*taper));
+  ckBand=step(0.,c.z*uSlant)*exp(-c.x/(.032*taper+px))*inside*(.65+.35*vnoise(vec2(c.y*25.,uSeed)));
+  ckStain=exp(-c.x/.016)*(1.-smoothstep(.05,.6,c.y))*(m1?1.:.35)*inside;
+  float lxy=length(L.xy);
+  ckFlash=pow(max(dot(L.xy/max(lxy,1e-3),ckN*uSlant),0.),2.)*smoothstep(.05,.45,lxy);
+  /* 光被裂擋住：以多個取樣點模擬手電筒光源大小，裂尖附近形成柔和的半影 */
+  vec2 lp=p-uPtr;vec2 pn=normalize(vec2(-lp.y,lp.x)+1e-5);
+  float occ=0.;
+  for(int i=0;i<5;i++){
+   vec2 o=uPtr+pn*(float(i)-2.)*.035;
+   occ+=max(segHit(o,p,uCkA,uCkB),segHit(o,p,uCkM,uCkBr));
+  }
+  crackSide=1.-.58*occ/5.;
+ }
  /* 水 */
  float we=uWater*mix(.6,1.,uGrain);
- float tr=clamp(we*(1.-.85*cot)*(1.-gv*(.45*(1.-edge)+.4*abs(vo.z-.5))),0.,1.);
+ float tr=clamp(we*(1.-.85*cot)*(1.-gv*(.45*(1.-edge)+.4*abs(vo.z-.5)))*(1.-.35*vein)*(1.-.45*ckBand),0.,1.);
  /* 色 */
  float cfield=clamp((fbm(p*1.3+vec2(17.,uSeed*9.))-.2)/.6,0.,1.);
  float soft=mix(.05,.4,uEven);
@@ -751,20 +845,6 @@ void main(){
  sc3=mix(vec3(av),sc3,mix(.5,1.,bright));
  vec3 sig=sc3+vec3((1.-bright)*3.4*dens*con+.7*satE*dens)+vec3(.05);
 
- /* 紋・裂 */
- float crackVis=0.,crackSide=1.;
- if(uCrack>.5&&uCrack<1.5){
-  float f1=fbm3(vec2(p.x*.9+p.y*.3,p.y*2.2)+uSeed*5.+4.)-.5;
-  float f2=fbm3(vec2(p.x*2.1,p.y*.8-p.x*.4)+uSeed*3.+9.)-.5;
-  crackVis=(exp(-abs(f1)*170.)+.7*exp(-abs(f2)*210.))*.55;
- }else if(uCrack>1.5){
-  float a=uSeed*6.2831;vec2 nr=vec2(cos(a),sin(a));vec2 tg=vec2(-nr.y,nr.x);
-  vec2 c0=(hash22(vec2(uSeed*31.,2.))-.5)*.45;
-  float f=dot(p-c0,nr)+.025*(fbm3(p*3.+uSeed*7.)-.5);
-  float al=dot(p-c0,tg);
-  crackVis=exp(-abs(f)/(.0022+px*.7))*(1.-smoothstep(.36,.5,abs(al)));
-  crackSide=1.-.55*segHit(uPtr,p,c0-tg*.5,c0+tg*.5);
- }
 
  /* 反射光（漫射） */
  vec3 base=vec3(.84,.87,.83);
@@ -815,9 +895,16 @@ void main(){
  vec3 Lt=normalize(vec3(uPtr-p,.35));
  float gt=pow(max(dot(fn,normalize(Lt+V)),0.),60.);
  vec3 glint=gm*(uKey*gk*2.+uFlashCol*uFlash*inF*g*gt*1.5*crackSide);
- float ck=uCrack>1.5?1.:.5;
- vec3 crackAdd=crackVis*ck*((uAmb+uKey)*.14+uFlashCol*uFlash*inF*(gW*1.4+.12)*mix(vec3(1.),tcol,.5));
- vec3 jade=mix(diffuse,transmit,seeT)+sss+fluo+refl+glow+glint+crackAdd;
+ vec3 jade=mix(diffuse,transmit,seeT)+sss+fluo+refl+glow+glint;
+ /* 石紋：偏白的細絲，打燈時散射變亮但不擋光 */
+ jade+=vein*((uAmb+uKey)*mix(.14,.09,tr)+uFlashCol*uFlash*inF*gW*tcol*.85);
+ /* 裂：裂口髒污泛黃褐、細黑線、裂面在特定光線角度反光（帶暈彩） */
+ jade*=mix(vec3(1.),vec3(.66,.47,.28),ckStain*.9);
+ jade*=1.-ckLine*.55;
+ vec3 irid=.5+.5*cos(6.2831*(ckT*1.7+abs(ckS)*35.+vec3(0.,.33,.67)));
+ vec3 bandCol=mix(vec3(1.),irid,.4);
+ jade+=ckBand*bandCol*(uKey*ckFlash*.6+uAmb*.04+uFlashCol*uFlash*inF*(gW*1.3+.05)*mix(vec3(1.),tcol,.4));
+ jade+=ckLine*uFlashCol*uFlash*inF*gW*.7;
 
  /* 背景 */
  vec3 Ns;float ths;
@@ -917,6 +1004,32 @@ function onStone(x,y,shape){
   if(shape===1)return Math.abs(d-.62)<.19;
   return Math.abs(d-.54)<.27;
 }
+/* 紋裂幾何：由 seed 決定，JS 與 shader 共用，方便在畫面上標示 */
+function rng(seed){let a=(Math.floor(seed*4294967295)^0x9e3779b9)>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const FG_CACHE={};
+function flawGeom(seed,shape){
+  const key=seed+'|'+shape;if(FG_CACHE[key])return FG_CACHE[key];
+  const r=rng(seed),th=r()*Math.PI*2;let a,b;
+  if(shape===0){
+    a=[.88*Math.cos(th)*1.03,.66*Math.sin(th)*1.03];
+    const ang=Math.atan2(-a[1],-a[0])+(r()-.5)*.9,len=.42+r()*.3;
+    b=[a[0]+Math.cos(ang)*len,a[1]+Math.sin(ang)*len];
+  }else{
+    const Ro=.84,Ri=shape===1?.40:.24;
+    a=[Math.cos(th)*Ro*1.03,Math.sin(th)*Ro*1.03];
+    const ang=th+Math.PI+(r()-.5)*.35,len=(Ro-Ri)*(.6+r()*.45);
+    b=[a[0]+Math.cos(ang)*len,a[1]+Math.sin(ang)*len];
+  }
+  const t=.45+r()*.15,m=[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+  const md=Math.atan2(b[1]-a[1],b[0]-a[0])+(r()<.5?-1:1)*(.45+r()*.4);
+  const bl=Math.hypot(b[0]-a[0],b[1]-a[1])*(.28+r()*.2);
+  const br=[m[0]+Math.cos(md)*bl,m[1]+Math.sin(md)*bl];
+  const slant=r()<.5?1:-1;
+  const vc=shape===0?[(r()-.5)*.5,(r()-.5)*.36]:[Math.cos(th+2.2)*.62,Math.sin(th+2.2)*.62];
+  const va=shape===0?r()*Math.PI:th+2.2+(r()-.5)*.5;
+  const len0=Math.hypot(b[0]-a[0],b[1]-a[1]),dir=[(b[0]-a[0])/len0,(b[1]-a[1])/len0];
+  return FG_CACHE[key]={a,b,m,br,slant,vc,va,n:[-dir[1],dir[0]]};
+}
 function hueFamily(h){h=((h%360)+360)%360;
   return h<25?'紅':h<68?'黃':h<100?'黃綠':h<168?'綠':h<205?'藍綠':h<250?'藍':h<335?'紫':'紅';}
 
@@ -1011,6 +1124,9 @@ class JadeRenderer{
     this.set('uAmb',...amb);this.set('uKey',...key);this.set('uKeyDir',...kd);
     this.set('uFlashCol',...fc);this.set('uFlash',flash);this.set('uWB',...wb);
     this.set('uPercSat',Lt.percSat);this.set('uFlatter',Lt.flatter);this.set('uPtr',s.ptr[0],s.ptr[1]);
+    const fg=flawGeom(s.seed,s.shape);
+    this.set('uCkA',...fg.a);this.set('uCkB',...fg.b);this.set('uCkM',...fg.m);this.set('uCkBr',...fg.br);
+    this.set('uVein',fg.vc[0],fg.vc[1],fg.va);this.set('uSlant',fg.slant);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
 }
@@ -1027,7 +1143,51 @@ function fitCanvas(){
   let w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   const maxPix=2.4e6;if(w*h>maxPix){const k=Math.sqrt(maxPix/(w*h));w=Math.round(w*k);h=Math.round(h*k);}
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  requestRender();
+  requestRender();updateAnnot();
+}
+
+/* 在畫面上標示石紋／裂的位置 */
+const annot=$('#annot'),alabel=$('#alabel');
+function stoneExit(dir,shape){return shape===0?1/Math.hypot(dir[0]/.88,dir[1]/.66):.84;}
+function updateAnnot(){
+  annot.innerHTML='';alabel.hidden=true;
+  if(!state.crack)return;
+  const r=canvas.getBoundingClientRect();if(!r.width)return;
+  const m=Math.min(r.width,r.height)/2*.95,W=r.width,H=r.height;
+  const fg=flawGeom(state.seed,state.shape);
+  let anchor;
+  if(state.crack===2){anchor=[mix(fg.a[0],fg.b[0],.32),mix(fg.a[1],fg.b[1],.32)];}
+  else{
+    let best=null,bd=-1;const ca=Math.cos(fg.va),sa=Math.sin(fg.va);
+    for(let v=-.5;v<=.5;v+=.05){const pt=[fg.vc[0]+ca*v,fg.vc[1]+sa*v];
+      if(onStone(pt[0],pt[1],state.shape)){const d=Math.hypot(pt[0],pt[1]);if(d>bd){bd=d;best=pt;}}}
+    anchor=best;
+  }
+  if(!anchor)return;
+  const d=Math.hypot(anchor[0],anchor[1])||1,dir=[anchor[0]/d,anchor[1]/d];
+  const k=stoneExit(dir,state.shape)+.13;
+  const ax=W/2+anchor[0]*m,ay=H/2-anchor[1]*m;
+  let lx=W/2+dir[0]*k*m,ly=H/2-dir[1]*k*m;
+  lx=clamp(lx,10,W-10);ly=clamp(ly,48,H-24);
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);annot.appendChild(e);return e;};
+  mk('line',{x1:ax,y1:ay,x2:lx,y2:ly,stroke:'rgba(0,0,0,.45)','stroke-width':3.2,'stroke-linecap':'round'});
+  mk('line',{x1:ax,y1:ay,x2:lx,y2:ly,stroke:'#fff','stroke-width':1.5,'stroke-linecap':'round'});
+  mk('circle',{cx:ax,cy:ay,r:7,fill:'none',stroke:'rgba(0,0,0,.45)','stroke-width':3.2});
+  mk('circle',{cx:ax,cy:ay,r:7,fill:'none',stroke:'#fff','stroke-width':1.5});
+  alabel.textContent=state.crack===2?'裂：開放的裂隙，打燈時光線過不去':'石紋：已癒合的細紋，光線可以穿過';
+  alabel.hidden=false;
+  // put the label beside the leader's end; if it does not fit, above or below it
+  alabel.classList.remove('left','center');
+  const lw=alabel.offsetWidth,left=lx<W/2;
+  if(left?lx-4-lw>=6:lx+4+lw<=W-6){
+    alabel.classList.toggle('left',left);
+    alabel.style.left=(left?lx-4:lx+4)+'px';alabel.style.top=ly+'px';
+  }else{
+    alabel.classList.add('center');
+    alabel.style.left=clamp(lx,lw/2+6,W-lw/2-6)+'px';
+    alabel.style.top=clamp(ly<H/2?ly-18:ly+18,48,H-20)+'px';
+  }
 }
 if(window.ResizeObserver)new ResizeObserver(fitCanvas).observe(canvas);else window.addEventListener('resize',fitCanvas);
 fitCanvas();
@@ -1053,7 +1213,7 @@ function scheduleLightText(){clearTimeout(ltTimer);ltTimer=setTimeout(updateLigh
 /* ================= Thumbnails ================= */
 let TR=null,TC=null;
 try{TC=document.createElement('canvas');TC.width=480;TC.height=360;TR=new JadeRenderer(TC,true);}catch(e){TR=null;}
-function snap(s){TR.render(s,1.18);return TC.toDataURL('image/jpeg',.86);}
+function snap(s,zoom){TR.render(s,zoom||1.18);return TC.toDataURL('image/jpeg',.86);}
 const queue=[];let qBusy=false;
 function enqueue(fn){queue.push(fn);if(!qBusy){qBusy=true;setTimeout(runQ,20);}}
 function runQ(){const t0=performance.now();while(queue.length&&performance.now()-t0<28)queue.shift()();
@@ -1061,7 +1221,22 @@ function runQ(){const t0=performance.now();while(queue.length&&performance.now()
 const torchPtr=s=>onStone(s.ptr[0],s.ptr[1],s.shape)?s.ptr:TORCH_PTR[s.shape];
 
 function buildStaticThumbs(){
-  if(!TR){$$('img[data-thumb]').forEach(i=>i.closest('.pics').style.display='none');return;}
+  if(!TR){$$('img[data-thumb]').forEach(i=>(i.closest('.pics')||i).style.display='none');return;}
+  // 紋與裂對照
+  const FSEED=.37,fg=flawGeom(FSEED,0);
+  const fb=Object.assign({},DEFAULT,{grain:.8,water:.74,cotton:.06,hue:150,sat:.22,bright:.9,tone:0,even:.9,cover:1,bg:'paper',shape:0,seed:FSEED,intensity:1});
+  const onS=pt=>onStone(pt[0],pt[1],0);
+  const sg=Math.sign(-(fg.m[0]*fg.n[0]+fg.m[1]*fg.n[1]))||1;
+  let ctp=[fg.m[0]+fg.n[0]*sg*.14,fg.m[1]+fg.n[1]*sg*.14];if(!onS(ctp))ctp=[fg.m[0]-fg.n[0]*sg*.14,fg.m[1]-fg.n[1]*sg*.14];
+  const vp=[-Math.sin(fg.va),Math.cos(fg.va)];
+  let vtp=[fg.vc[0]+vp[0]*.12,fg.vc[1]+vp[1]*.12];if(!onS(vtp))vtp=TORCH_PTR[0];
+  const FL=[
+    ['f-vein-n',{crack:1,light:'natural',ptr:[-.3,.3]}],
+    ['f-vein-t',{crack:1,light:'torch',ptr:vtp}],
+    ['f-crack-n',{crack:2,light:'natural',ptr:[fg.n[0]*fg.slant*.75,fg.n[1]*fg.slant*.75]}],
+    ['f-crack-t',{crack:2,light:'torch',ptr:ctp}]
+  ];
+  FL.forEach(([id,o])=>enqueue(()=>{const im=$(`img[data-thumb="${id}"]`);if(im)im.src=snap(Object.assign({},fb,o),1.3);}));
   const gColor={hue:140,sat:.38,bright:.85,tone:0,even:.55,cover:.75};
   ['coarse','glut','ice','glass'].forEach(z=>{
     const zs=ZHONG[z];
@@ -1102,7 +1277,7 @@ COLORS.forEach(c=>{
 });
 // move stage options into panel on small screens
 const stageOpts=$('#stage-opts'),mobileOpts=$('#mobile-opts');
-const mq=window.matchMedia('(max-width:620px)');
+const mq=window.matchMedia('(max-width:1020px)');
 function placeOpts(){
   if(mq.matches){if(stageOpts.parentElement!==mobileOpts){mobileOpts.appendChild(stageOpts);stageOpts.classList.add('mobile-show');}}
   else if(stageOpts.parentElement===mobileOpts){$('.stage').after(stageOpts);stageOpts.classList.remove('mobile-show');}
@@ -1153,6 +1328,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.z){applyZhong(t.dataset.z);if(!t.closest('.panel'))goLab();return;}
   if(t.dataset.c){applyColor(t.dataset.c);if(t.dataset.go)goLab();return;}
   if(t.dataset.light){setLight(t.dataset.light);goLab();return;}
+  if(t.dataset.flaw){state.crack=+t.dataset.flaw;update();goLab();return;}
   if(t.id==='btn-seed'){state.seed=Math.random();update();return;}
   if(t.id==='btn-reset'){state=JSON.parse(JSON.stringify(DEFAULT));update(true);return;}
 });
@@ -1186,10 +1362,12 @@ function updateLightText(){
   if(state.light==='torch'){
     const on=onStone(state.ptr[0],state.ptr[1],state.shape);
     t+=on?` 目前光暈：${torchLevel(state)}。`:' 手電筒目前不在玉上，拖曳到玉上試試。';
-    if(state.crack===2)t+=' 裂會截斷光線：把燈移到裂的另一側比較看看。';
+    if(state.crack===2)t+=' 裂會截斷光線：把燈移到裂的一側，另一側會明顯變暗；裂面本身則被照亮。';
+    if(state.crack===1)t+=' 石紋在燈下會更清楚，但光線能穿過，兩側亮度差不多。';
     if(state.cotton>.35)t+=' 棉在燈下會更明顯。';
-  }else if(state.light==='natural'&&state.bg==='velvet'){
-    t+=' 黑絨布底會讓玉顯得更水潤，看色請改用白紙。';
+  }else{
+    if(state.crack===2&&state.light!=='dim')t+=' 移動光源方向，裂面會在某些角度反光。';
+    if(state.light==='natural'&&state.bg==='velvet')t+=' 黑絨布底會讓玉顯得更水潤，看色請改用白紙。';
   }
   $('#ro-light-desc').textContent=t;
   $('#ro-light-watch').textContent=L.watch;
@@ -1252,7 +1430,12 @@ function updateReadouts(){
   $('#badge').textContent=`${g.name} · ${name} · ${LIGHTS[s.light].name}`;
   updateLightText();
 }
-function update(){syncUI();requestRender();updateReadouts();scheduleCompare();}
+const FLAW_NOTES={
+  1:'<b>石紋</b>是已經癒合的舊裂隙：細如髮絲、常<b>成組近乎平行</b>、斷斷續續，略帶白色，表面摸不到。切到「強光打燈」會看到光線可以穿過它。',
+  2:'<b>裂</b>是開放的裂隙：常<b>從邊緣往內延伸</b>、可能分岔，裂口容易積髒而泛黃褐色。移動光源時，裂面會像薄鏡片一樣<b>反光</b>；切到「強光打燈」把燈放在裂的一側，另一側會明顯變暗。'
+};
+function updateFlawNote(){const el=$('#flaw-note');el.hidden=!state.crack;if(state.crack)el.innerHTML=FLAW_NOTES[state.crack];}
+function update(){syncUI();requestRender();updateReadouts();updateFlawNote();updateAnnot();scheduleCompare();}
 
 syncUI();updateReadouts();requestRender();
 setTimeout(()=>{buildStaticThumbs();scheduleCompare();},60);
