@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翡翠種水色・互動圖鑑</title>
+<meta name="description" content="用滑桿與燈光即時模擬，深入了解翡翠的種、水、色：豆種、糯種、冰種、玻璃種，以及自然光、弱光、強光打燈與店舖暖光下的差異。">
+<meta property="og:title" content="翡翠種水色・互動圖鑑">
+<meta property="og:description" content="拖動滑桿看懂種、水、色，切換燈光體會為什麼「燈下不觀色」。">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23c9f3dc'/%3E%3Cstop offset='.55' stop-color='%232f9a6c'/%3E%3Cstop offset='1' stop-color='%230e4f35'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='32' cy='32' rx='28' ry='22' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f1ea;--paper-2:#ebe6db;--card:#fffdf8;--ink:#1b2320;--ink-2:#46514b;--muted:#7a847e;
+  --line:#ddd6c8;--jade:#1e7b57;--jade-d:#11583d;--jade-l:#dcefe5;--warn:#a5621c;
+  --serif:"Noto Serif TC","Songti TC","Noto Serif CJK TC","Source Han Serif TC",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--jade)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:30;background:rgba(244,241,234,.88);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:24px;height:54px}
+.brand{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand i{width:20px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9f3dc,#2f9a6c 55%,#0e4f35)}
+nav.top .links{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{color:var(--ink-2);text-decoration:none;font-size:14.5px;white-space:nowrap;padding:3px 0;border-bottom:2px solid transparent}
+nav.top .links a:hover{color:var(--jade);border-color:var(--jade)}
+
+/* hero */
+.hero{padding:44px 0 22px}
+.kicker{font-size:12px;letter-spacing:.24em;color:var(--jade);font-weight:700}
+h1{font-family:var(--serif);font-size:clamp(32px,5vw,52px);line-height:1.2;margin:.2em 0 .35em;letter-spacing:.02em}
+h1 em{font-style:normal;color:var(--jade)}
+.lead{font-size:clamp(16px,1.6vw,18px);color:var(--ink-2);max-width:780px;margin:0}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding:0;list-style:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.steps b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--jade);color:#fff;font-size:13px}
+
+/* lab */
+.lab{padding:10px 0 56px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);grid-template-areas:"stage panel" "read panel";gap:18px 24px;align-items:start}
+.stage-box{grid-area:stage;min-width:0}
+.panel{grid-area:panel}
+.readout{grid-area:read}
+.lightbar{display:flex;gap:10px 16px;margin-bottom:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--paper-2);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 13px;border-radius:9px;font:inherit;font-size:14.5px;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.13);font-weight:700}
+.seg.sm button{padding:5px 11px;font-size:13.5px}
+.ld{width:12px;height:12px;border-radius:50%;background:var(--d);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 6px var(--d)}
+.int{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.int input{width:130px}
+.stage{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#1a1d1b;box-shadow:0 22px 44px -22px rgba(20,45,32,.45),0 2px 6px rgba(0,0,0,.08)}
+.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline:none}
+.stage canvas:focus-visible{box-shadow:inset 0 0 0 3px rgba(30,123,87,.6)}
+.badge{position:absolute;left:12px;top:12px;background:rgba(14,20,17,.62);color:#f3f7f4;font-size:13.5px;padding:5px 12px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;letter-spacing:.03em}
+.hint{position:absolute;right:12px;bottom:10px;background:rgba(14,20,17,.5);color:#e9efeb;font-size:12.5px;padding:4px 10px;border-radius:8px;pointer-events:none}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;color:#e9efeb;padding:30px;text-align:center}
+.nogl[hidden]{display:none}
+.stage-opts{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;align-items:center}
+.opt{display:flex;align-items:center;gap:8px}
+.opt>span{font-size:13px;color:var(--muted)}
+.btn{font:inherit;font-size:13.5px;border-radius:10px;padding:6px 12px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink-2)}
+.btn:hover{border-color:var(--jade);color:var(--jade)}
+.btn.solid{background:var(--jade);border-color:var(--jade);color:#fff}
+.btn.solid:hover{background:var(--jade-d);color:#fff}
+.btns{gap:6px;margin-left:auto}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 6px}
+.group{padding:2px 0 10px;border-bottom:1px dashed var(--line);margin-bottom:12px}
+.group:last-of-type{border:0;margin-bottom:0}
+.group h3{font-family:var(--serif);font-size:19px;margin:0 0 8px;display:flex;align-items:baseline;gap:8px}
+.group h3 small{font-family:var(--sans);font-size:12.5px;color:var(--muted);font-weight:400}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 11px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--jade);color:var(--jade)}
+.chip.on{background:var(--jade);border-color:var(--jade);color:#fff}
+.chip .sw{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.ctl{margin:8px 0 10px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl-head label{font-weight:700;font-size:15px}
+.ctl-head label small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
+.ctl-head output{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--jade-d);background:var(--jade-l);border-radius:6px;padding:0 8px;white-space:nowrap}
+.ctl-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:2px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:var(--track,linear-gradient(90deg,#d9d3c6,#1e7b57));box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:var(--track,linear-gradient(90deg,#d9d3c6,#1e7b57))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--jade-d);margin-top:-6px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--jade-d);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(30,123,87,.25)}
+.panel-note{font-size:13px;color:var(--ink-2);background:var(--jade-l);border-radius:10px;padding:8px 12px;margin:4px 0 12px}
+
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px}
+.ro .lbl{font-size:12px;color:var(--muted);letter-spacing:.12em}
+.ro .big{font-family:var(--serif);font-size:23px;font-weight:700;line-height:1.35;margin:2px 0}
+.ro .sub{font-size:13.5px;color:var(--jade-d);font-weight:700}
+.ro p{font-size:13.5px;color:var(--ink-2);margin:6px 0 0;line-height:1.65}
+.ro p.watch{color:var(--warn)}
+.q4{display:grid;gap:3px;margin-top:6px}
+.qrow{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;font-size:13px}
+.qrow span{font-family:var(--serif);font-weight:700}
+.qrow i{height:6px;border-radius:9px;background:var(--paper-2);overflow:hidden}
+.qrow i b{display:block;height:100%;border-radius:9px;background:var(--jade);transition:width .2s}
+.qrow em{font-style:normal;color:var(--ink-2);min-width:64px;text-align:right}
+
+/* sections */
+section.block{padding:66px 0;border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,36px);line-height:1.3;margin:0 0 .35em}
+h2 .en{font-family:var(--sans);font-size:12px;letter-spacing:.24em;color:var(--muted);font-weight:700;margin-left:12px;vertical-align:middle}
+.sec-lead{color:var(--ink-2);max-width:840px;font-size:16.5px;margin:0}
+.saying{display:inline-block;font-family:var(--serif);font-weight:700;color:var(--jade-d);background:var(--jade-l);padding:0 8px;border-radius:6px;margin:0 2px}
+h3.sub{font-family:var(--serif);font-size:21px;margin:40px 0 12px}
+
+.spectrum{display:grid;grid-template-columns:repeat(7,1fr);margin-top:26px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.spectrum button{border:0;padding:14px 4px 12px;font:inherit;font-size:14px;cursor:pointer;color:#17301f;background:var(--c);display:flex;flex-direction:column;align-items:center;gap:2px;transition:filter .15s}
+.spectrum button:hover{filter:brightness(1.06)}
+.spectrum button small{font-size:11.5px;color:rgba(23,48,31,.65)}
+.spec-axis{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
+
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#0f1211}
+.pics figure{margin:0;position:relative}
+.pics img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#2a2e2c}
+.pics figcaption{position:absolute;left:6px;bottom:5px;font-size:11px;color:#fff;background:rgba(0,0,0,.5);padding:0 6px;border-radius:5px}
+.gcard .body{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.gcard h3{font-family:var(--serif);font-size:23px;margin:0}
+.gcard .tag{color:var(--jade);font-size:14px;font-weight:700;margin:0 0 10px}
+.gcard dl{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:13.5px;margin:0 0 10px;line-height:1.6}
+.gcard dt{color:var(--muted);white-space:nowrap}
+.gcard dd{margin:0;color:var(--ink-2)}
+.gcard .note{font-size:13px;color:var(--ink-2);background:var(--paper);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+.gcard .btn{margin-top:auto;align-self:flex-start}
+
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.panel-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.panel-card h4{font-family:var(--serif);font-size:18px;margin:0 0 8px}
+.panel-card ul{margin:0;padding-left:1.2em;color:var(--ink-2);font-size:14.5px}
+.panel-card li{margin:4px 0}
+.panel-card li b{color:var(--ink)}
+
+.depth{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px}
+.depth-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--ink-2);margin-bottom:12px}
+.depth-title b{color:var(--jade-d)}
+.depth-track{position:relative;height:44px;border-radius:10px;background:linear-gradient(90deg,#e8e3d7,#efece4);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.depth-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(255,250,215,.95),rgba(130,210,170,.55) 70%,rgba(130,210,170,0));transition:width .25s}
+.depth-tick{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(30,60,45,.35)}
+.depth-tick span{position:absolute;top:50%;transform:translate(6px,-50%);font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.depth-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.fcard .ch{font-family:var(--serif);font-size:42px;font-weight:700;line-height:1;color:var(--jade)}
+.fcard h4{margin:8px 0 4px;font-size:16px}
+.fcard p{margin:0;font-size:14px;color:var(--ink-2)}
+
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px;margin-top:26px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.ccard:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+.ccard .pics img{aspect-ratio:4/3}
+.ccard .pics.one{grid-template-columns:1fr}
+.ccard .t{padding:10px 12px 13px}
+.ccard b{font-family:var(--serif);font-size:17.5px}
+.ccard p{font-size:13px;color:var(--ink-2);margin:3px 0 0;line-height:1.55}
+
+.cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:26px}
+.cmp button{padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);cursor:pointer;font:inherit;color:inherit;text-align:left}
+.cmp button:hover{border-color:var(--jade)}
+.cmp img{width:100%;aspect-ratio:4/3;display:block;object-fit:cover;background:#2a2e2c}
+.cmp span{display:block;padding:8px 12px;font-size:14px;font-weight:700}
+.cmp span small{font-weight:400;color:var(--muted);margin-left:6px}
+.cmp-note{font-size:13.5px;color:var(--muted);margin-top:8px}
+
+.lights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.lcard h4{font-family:var(--serif);font-size:19px;margin:0 0 2px;display:flex;align-items:center;gap:10px}
+.lcard .use{font-size:13.5px;color:var(--jade);font-weight:700;margin:0 0 8px}
+.lcard p{font-size:14.5px;color:var(--ink-2);margin:0 0 8px}
+.lcard .pit{font-size:13.5px;color:var(--warn);margin:0}
+
+ol.check{counter-reset:c;list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ol.check li{counter-increment:c;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--ink-2)}
+ol.check li::before{content:counter(c);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--jade);color:#fff;font-weight:700;font-size:13px;margin-bottom:6px}
+ol.check li b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+.flaws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
+.flaws .fcard h4{font-family:var(--serif);font-size:18px;margin:0 0 6px}
+
+.tbl-wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--paper-2);font-weight:700;color:var(--ink);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--serif);font-weight:700;white-space:nowrap;color:var(--jade-d)}
+
+footer{border-top:1px solid var(--line);padding:30px 0 48px;color:var(--muted);font-size:13.5px}
+footer p{margin:4px 0}
+
+@media (max-width:1020px){
+  .lab-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "read"}
+  .stage-box{position:sticky;top:54px;z-index:10;background:var(--paper);padding:8px 0 6px;margin:-8px 0 0}
+  .stage{aspect-ratio:16/10.5}
+  .stage-opts{gap:8px 12px}
+  .readout{grid-template-columns:1fr}
+  .cards4,.four,.flaws,ol.check{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .twocol,.lights{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .wrap{padding:0 14px}
+  .hero{padding:28px 0 14px}
+  .stage-opts{display:none}
+  .stage-opts.mobile-show{display:flex}
+  .lightbar{margin-bottom:8px}
+  .seg button{padding:6px 9px;font-size:13.5px}
+  .int{display:none}
+  .cards4,.four,.flaws,ol.check{grid-template-columns:1fr}
+  .spectrum{grid-template-columns:repeat(4,1fr)}
+  .badge{font-size:12px}
+  .hint{display:none}
+}
+.mobile-opts{display:none}
+@media (max-width:620px){
+  .mobile-opts{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px}
+  .mobile-opts .opt{flex-wrap:wrap;margin:4px 0}
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="主選單">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>翡翠種水色</a>
+    <div class="links">
+      <a href="#lab">模擬器</a>
+      <a href="#zhong">種</a>
+      <a href="#shui">水</a>
+      <a href="#se">色</a>
+      <a href="#light">打燈</a>
+      <a href="#flaw">瑕疵與真假</a>
+      <a href="#table">速查表</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="kicker">JADEITE · 種 · 水 · 色 · 光</div>
+    <h1>看懂一塊翡翠：<em>種、水、色</em>與燈光</h1>
+    <p class="lead">翡翠的價值，大半取決於「種水」與「顏色」。這個頁面用即時模擬讓你親手調整：從顆粒粗大的豆種，到通透如玻璃的玻璃種；從淡雅晴水到濃豔帝王綠；再切換自然光、弱光、強光打燈與店舖暖光，體會行家為什麼說<span class="saying">燈下不觀色</span>。</p>
+    <ol class="steps">
+      <li><b>1</b>選一個種水，或拖動「種、水、棉」</li>
+      <li><b>2</b>挑顏色，調整「濃、陽、正、勻」</li>
+      <li><b>3</b>切換燈光，拖曳畫面移動光源</li>
+    </ol>
+  </div>
+</header>
+
+<!-- ============ LAB ============ -->
+<section id="lab" class="lab">
+  <div class="wrap">
+    <div class="lab-grid">
+      <div class="stage-box">
+        <div class="lightbar">
+          <div class="seg" id="seg-light" role="group" aria-label="光線">
+            <button data-v="natural" aria-pressed="true"><i class="ld" style="--d:#fff4d6"></i>自然光</button>
+            <button data-v="dim" aria-pressed="false"><i class="ld" style="--d:#6f7680"></i>弱光</button>
+            <button data-v="torch" aria-pressed="false"><i class="ld" style="--d:#e6f4ff"></i>強光打燈</button>
+            <button data-v="warm" aria-pressed="false"><i class="ld" style="--d:#ffb84d"></i>店舖暖光</button>
+          </div>
+          <label class="int">光線強度<input type="range" id="s-intensity" min="40" max="180" value="100" aria-label="光線強度"></label>
+        </div>
+        <div class="stage">
+          <canvas id="gl" tabindex="0" aria-label="翡翠即時模擬畫面，可用方向鍵移動光源"></canvas>
+          <div class="badge" id="badge"></div>
+          <div class="hint" id="hint"></div>
+          <div class="nogl" id="nogl" hidden>你的瀏覽器不支援 WebGL，無法顯示即時模擬；下方的圖文說明仍可閱讀。</div>
+        </div>
+        <div class="stage-opts" id="stage-opts">
+          <div class="opt"><span>形狀</span><div class="seg sm" data-key="shape"><button data-v="0" aria-pressed="true">蛋面</button><button data-v="1" aria-pressed="false">手鐲</button><button data-v="2" aria-pressed="false">平安扣</button></div></div>
+          <div class="opt"><span>底</span><div class="seg sm" data-key="bg"><button data-v="text" aria-pressed="true">白紙文字</button><button data-v="paper" aria-pressed="false">白紙</button><button data-v="velvet" aria-pressed="false">黑絨布</button><button data-v="skin" aria-pressed="false">手掌</button></div></div>
+          <div class="opt"><span>紋裂</span><div class="seg sm" data-key="crack"><button data-v="0" aria-pressed="true">無</button><button data-v="1" aria-pressed="false">石紋</button><button data-v="2" aria-pressed="false">裂</button></div></div>
+          <div class="opt btns"><button class="btn" id="btn-seed" title="換一組隨機的紋理、色根與裂的位置">⟳ 換一塊</button><button class="btn" id="btn-reset">重設</button></div>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="調整參數">
+        <div class="mobile-opts" id="mobile-opts"></div>
+        <div class="group">
+          <h3>種水 <small>結構 × 透明度</small></h3>
+          <div class="presets" id="zhong-presets"></div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-grain">種<small>結構細膩度・晶粒大小</small></label><output id="o-grain"></output></div>
+            <input type="range" id="s-grain" min="0" max="100" style="--track:linear-gradient(90deg,#a9ad96,#cfd5c4 45%,#eef5f0)">
+            <div class="ctl-ends"><span>粗・可見豆粒</span><span>細・不見顆粒</span></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-water">水<small>透明度・水頭</small></label><output id="o-water"></output></div>
+            <input type="range" id="s-water" min="0" max="100" style="--track:linear-gradient(90deg,#c8c2b2,#dcd9cf 50%,#f1fbf6)">
+            <div class="ctl-ends"><span>乾・不透</span><span>水頭足・通透</span></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-cotton">棉<small>白色絮狀包體</small></label><output id="o-cotton"></output></div>
+            <input type="range" id="s-cotton" min="0" max="100" style="--track:linear-gradient(90deg,#dfe8e2,#f9f9f6)">
+            <div class="ctl-ends"><span>乾淨</span><span>棉多</span></div>
+          </div>
+        </div>
+        <div class="group">
+          <h3>色 <small>濃・陽・正・勻</small></h3>
+          <div class="presets" id="color-presets"></div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-sat">濃<small>顏色深淺・飽和度</small></label><output id="o-sat"></output></div>
+            <input type="range" id="s-sat" min="0" max="100">
+            <div class="ctl-ends"><span>淡</span><span>濃</span></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-bright">陽<small>鮮豔明亮程度</small></label><output id="o-bright"></output></div>
+            <input type="range" id="s-bright" min="0" max="100">
+            <div class="ctl-ends"><span>陰・暗沉發灰</span><span>陽・鮮亮</span></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-tone">正<small>色調是否純正</small></label><output id="o-tone"></output></div>
+            <input type="range" id="s-tone" min="-50" max="50">
+            <div class="ctl-ends"><span id="tone-l">偏黃</span><span>正</span><span id="tone-r">偏藍</span></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-even">勻<small>顏色分布均勻度</small></label><output id="o-even"></output></div>
+            <input type="range" id="s-even" min="0" max="100" style="--track:linear-gradient(90deg,#c9d6cf,#e1ece6 50%,#1e7b57)">
+            <div class="ctl-ends"><span>不勻・色根色團</span><span>均勻</span></div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label for="s-cover">色佔比<small>有色範圍</small></label><output id="o-cover"></output></div>
+            <input type="range" id="s-cover" min="0" max="100">
+            <div class="ctl-ends"><span>飄花・點綴</span><span>滿色</span></div>
+          </div>
+        </div>
+        <p class="panel-note">試試看：切到「強光打燈」，把手電筒拖到玉上，再分別點「豆種」和「玻璃種」，比較光暈擴散的範圍。</p>
+      </aside>
+
+      <div class="readout" aria-live="polite">
+        <div class="ro">
+          <div class="lbl">種水判定</div>
+          <div class="big" id="ro-zhong"></div>
+          <div class="sub" id="ro-fen"></div>
+          <p id="ro-zhong-desc"></p>
+        </div>
+        <div class="ro">
+          <div class="lbl">顏色評語</div>
+          <div class="big" id="ro-color"></div>
+          <div class="q4">
+            <div class="qrow"><span>濃</span><i><b id="qb-nong"></b></i><em id="q-nong"></em></div>
+            <div class="qrow"><span>陽</span><i><b id="qb-yang"></b></i><em id="q-yang"></em></div>
+            <div class="qrow"><span>正</span><i><b id="qb-zheng"></b></i><em id="q-zheng"></em></div>
+            <div class="qrow"><span>勻</span><i><b id="qb-yun"></b></i><em id="q-yun"></em></div>
+          </div>
+          <p id="ro-color-desc"></p>
+        </div>
+        <div class="ro">
+          <div class="lbl">光線說明</div>
+          <div class="big" id="ro-light"></div>
+          <p id="ro-light-desc"></p>
+          <p class="watch" id="ro-light-watch"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 種 ============ -->
+<section class="block" id="zhong">
+  <div class="wrap">
+    <h2>種｜翡翠的骨架<span class="en">TEXTURE</span></h2>
+    <p class="sec-lead">「種」（也稱種地、種份）指翡翠內部的結構：組成翡翠的硬玉晶粒有多大、排列得多緊密。晶粒越細、結構越緻密，光線越容易穿過，質地越細膩、光澤也越強。行內說<span class="saying">內行看種，外行看色</span>，又說<span class="saying">一種遮三醜</span>——種好，就算顏色普通也耐看。</p>
+
+    <div class="spectrum" id="spectrum">
+      <button data-z="coarse" style="--c:#b7bca3">豆種<small>粗豆</small></button>
+      <button data-z="bean" style="--c:#c6cbb5">豆種<small>細豆</small></button>
+      <button data-z="glut" style="--c:#d6dccb">糯種<small>半透明</small></button>
+      <button data-z="iceglut" style="--c:#e0e7da">冰糯種<small>過渡</small></button>
+      <button data-z="ice" style="--c:#e9f1ea">冰種<small>透明</small></button>
+      <button data-z="hiice" style="--c:#f0f7f2">高冰種<small>更透更淨</small></button>
+      <button data-z="glass" style="--c:#f8fcfa">玻璃種<small>完全透明</small></button>
+    </div>
+    <div class="spec-axis"><span>← 晶粒粗・不透明</span><span>點任一格套用到模擬器</span><span>晶粒細・通透 →</span></div>
+
+    <div class="cards4">
+      <article class="gcard">
+        <div class="pics"><figure><img data-thumb="g-coarse-n" alt="豆種，自然光，白紙文字底"><figcaption>自然光</figcaption></figure><figure><img data-thumb="g-coarse-t" alt="豆種，強光打燈"><figcaption>打燈</figcaption></figure></div>
+        <div class="body">
+          <h3>豆種</h3>
+          <p class="tag">顆粒粗，看得見「豆粒」</p>
+          <dl>
+            <dt>結構</dt><dd>晶粒粗大，肉眼可見一粒粒像豆子的顆粒</dd>
+            <dt>透明度</dt><dd>不透明～微透明（不足一分水）</dd>
+            <dt>光澤</dt><dd>較弱，表面質感較粗</dd>
+            <dt>打燈</dt><dd>光線進不深、光點集中，可見顆粒與閃亮的翠性（蒼蠅翅）</dd>
+          </dl>
+          <p class="note">最常見的種，常帶綠色，故有「十綠九豆」之說。細分為粗豆、細豆。</p>
+          <button class="btn solid" data-z="coarse">在模擬器試試</button>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="pics"><figure><img data-thumb="g-glut-n" alt="糯種，自然光，白紙文字底"><figcaption>自然光</figcaption></figure><figure><img data-thumb="g-glut-t" alt="糯種，強光打燈"><figcaption>打燈</figcaption></figure></div>
+        <div class="body">
+          <h3>糯種</h3>
+          <p class="tag">細膩溫潤，像煮熟的糯米</p>
+          <dl>
+            <dt>結構</dt><dd>晶粒細小，肉眼不易看見顆粒</dd>
+            <dt>透明度</dt><dd>半透明（約一分水）</dd>
+            <dt>光澤</dt><dd>柔和、溫潤</dd>
+            <dt>打燈</dt><dd>光暈柔和、擴散範圍中等，顆粒感不明顯</dd>
+          </dl>
+          <p class="note">細分有糯種、糯化種、冰糯種，是市場上最常見、性價比高的種水。</p>
+          <button class="btn solid" data-z="glut">在模擬器試試</button>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="pics"><figure><img data-thumb="g-ice-n" alt="冰種，自然光，白紙文字底"><figcaption>自然光</figcaption></figure><figure><img data-thumb="g-ice-t" alt="冰種，強光打燈"><figcaption>打燈</figcaption></figure></div>
+        <div class="body">
+          <h3>冰種</h3>
+          <p class="tag">清透如冰，帶一點朦朧</p>
+          <dl>
+            <dt>結構</dt><dd>晶粒細，結構緻密</dd>
+            <dt>透明度</dt><dd>透明（約二分水），可能帶少量棉絮</dd>
+            <dt>光澤</dt><dd>玻璃光澤，表面可能「起膠」</dd>
+            <dt>打燈</dt><dd>光線深入、光暈擴散廣；棉絮在燈下會更明顯</dd>
+          </dl>
+          <p class="note">更透、更乾淨者稱「高冰種」。常見無色，或在透明底上「飄藍花」。</p>
+          <button class="btn solid" data-z="ice">在模擬器試試</button>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="pics"><figure><img data-thumb="g-glass-n" alt="玻璃種，自然光，白紙文字底"><figcaption>自然光</figcaption></figure><figure><img data-thumb="g-glass-t" alt="玻璃種，強光打燈"><figcaption>打燈</figcaption></figure></div>
+        <div class="body">
+          <h3>玻璃種</h3>
+          <p class="tag">通透如玻璃，頂級種水</p>
+          <dl>
+            <dt>結構</dt><dd>晶粒極細，放大鏡下也難見顆粒</dd>
+            <dt>透明度</dt><dd>完全透明（三分水以上），幾乎無棉</dd>
+            <dt>光澤</dt><dd>強玻璃光澤（剛性強），可見「起熒」浮光</dd>
+            <dt>打燈</dt><dd>幾乎整件透亮，光暈均勻，看不到顆粒</dd>
+          </dl>
+          <p class="note">若再帶濃豔純正的綠，就是極稀有的「玻璃種帝王綠」。</p>
+          <button class="btn solid" data-z="glass">在模擬器試試</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="twocol">
+      <div class="panel-card">
+        <h4>種老・種新（嫩）</h4>
+        <ul>
+          <li><b>種老：</b>結構緻密、晶粒細，硬度與光澤好，透明度通常也高。</li>
+          <li><b>種新（嫩）：</b>結構較鬆、晶粒之間空隙大，光澤與透明度較差，也是較常被酸洗注膠（B貨）處理的料子。</li>
+          <li>種與水高度相關：結構細密，光線才走得深，所以業界常把兩者合稱<b>「種水」</b>。</li>
+        </ul>
+      </div>
+      <div class="panel-card">
+        <h4>其他常聽到的「種」名</h4>
+        <ul>
+          <li><b>芙蓉種：</b>淡綠、半透明，質地細膩，介於糯種與冰種之間。</li>
+          <li><b>金絲種：</b>綠色呈絲狀、條帶狀平行分布。</li>
+          <li><b>油青種：</b>偏暗的灰綠或藍綠，透明度不錯，帶油脂般的光澤。</li>
+          <li><b>花青種：</b>綠色呈不規則團塊分布，底色較雜。</li>
+          <li><b>乾青種：</b>綠色濃，但不透明、質地偏乾。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 水 ============ -->
+<section class="block" id="shui">
+  <div class="wrap">
+    <h2>水｜光能走多深<span class="en">TRANSPARENCY</span></h2>
+    <p class="sec-lead">「水」或「水頭」指翡翠的透明度。傳統以「分」計量：光線能透入約 3 毫米稱為<b>一分水</b>，約 6 毫米為<b>二分水</b>，達 9 毫米以上為<b>三分水</b>，也就是非常通透。下方光條會跟著模擬器的設定變化。</p>
+
+    <div class="depth">
+      <div class="depth-title"><span>光線透入深度示意（0–10 mm）</span><span>目前模擬：<b id="depth-txt"></b></span></div>
+      <div class="depth-track">
+        <div class="depth-fill" id="depth-fill"></div>
+        <div class="depth-tick" style="left:30%"><span>一分水 3mm</span></div>
+        <div class="depth-tick" style="left:60%"><span>二分水 6mm</span></div>
+        <div class="depth-tick" style="left:90%"><span>三分水 9mm</span></div>
+      </div>
+      <div class="depth-axis"><span>0 mm・光線一進去就被擋住</span><span>10 mm</span></div>
+    </div>
+
+    <div class="twocol">
+      <div class="panel-card">
+        <h4>常用術語</h4>
+        <ul>
+          <li><b>水頭足／水頭好：</b>透明度高，看起來水潤。</li>
+          <li><b>水頭短／水差：</b>透明度低，光線很快被擋住。</li>
+          <li><b>乾：</b>幾乎不透光、看起來乾澀，如「乾白底」。</li>
+          <li><b>起膠：</b>透明中帶凝膠般的柔潤感，常見於冰種、高冰種。</li>
+          <li><b>起熒（起光）：</b>高品質玻璃種、高冰種表面浮現一層柔和的光暈，會隨角度移動。</li>
+        </ul>
+      </div>
+      <div class="panel-card">
+        <h4>判斷水頭時，小心這些干擾</h4>
+        <ul>
+          <li><b>厚度：</b>同一塊料切得越薄，看起來越透。比較時要考慮厚度。</li>
+          <li><b>顏色會「壓水」：</b>顏色越深越濃，光越難穿透，水頭看起來就越差（墨翠是極端例子）。</li>
+          <li><b>背景：</b>放在黑絨布上會顯得更水潤；白紙上較能看出真實透明度。在模擬器切換「底」試試。</li>
+          <li><b>透字測試：</b>把底換成「白紙文字」再拉動「水」，看看從哪裡開始能隔著玉看清字跡。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 色 ============ -->
+<section class="block" id="se">
+  <div class="wrap">
+    <h2>色｜濃、陽、正、勻<span class="en">COLOUR</span></h2>
+    <p class="sec-lead">「翡」原指紅色、「翠」指綠色。翡翠可見綠、紫、紅、黃、白、黑等顏色，其中以綠色最受重視。評價顏色常用四字訣「濃、陽、正、勻」——模擬器裡的四條色彩滑桿就是照這四個字設計的。行內也說<span class="saying">寧買一線，不買一片</span>：一線濃豔的綠，往往勝過一大片淡而散的綠。</p>
+
+    <div class="four">
+      <div class="fcard"><div class="ch">濃</div><h4>濃度・飽和度</h4><p>顏色的深淺。太淡顯得無力；過濃則可能發黑。濃而不黑為佳。</p></div>
+      <div class="fcard"><div class="ch">陽</div><h4>鮮豔明亮</h4><p>鮮亮有生氣為「陽」；暗沉、發灰為「陰」。同樣的綠，陽的價值高得多。</p></div>
+      <div class="fcard"><div class="ch">正</div><h4>色調純正</h4><p>以綠色為例，不偏黃、不偏藍、不帶灰者為「正」，純正翠綠最受追捧。</p></div>
+      <div class="fcard"><div class="ch">勻</div><h4>分布均勻</h4><p>滿色、均勻為佳；色根、色團屬不勻。但「飄花」等分布方式也有自己的美感。</p></div>
+    </div>
+
+    <h3 class="sub">常見顏色與名稱 <small style="font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400">（點卡片套用到模擬器）</small></h3>
+    <div class="colors" id="colors"></div>
+    <p class="cmp-note">組合色也有專名：紫＋綠稱「春帶彩」；紅（黃）＋綠＋紫三色同在稱「福祿壽」。</p>
+  </div>
+</section>
+
+<!-- ============ 光 ============ -->
+<section class="block" id="light">
+  <div class="wrap">
+    <h2>打燈｜同一塊玉，不同的光<span class="en">LIGHTING</span></h2>
+    <p class="sec-lead">光線會大幅改變翡翠的樣貌。行家常說<span class="saying">自然光看色，打燈看種、看裂</span>：不同光源各有用途，也各有陷阱。下面四張圖都是<b>你目前在模擬器設定的那一塊</b>，只換了光線（點圖切換）。</p>
+
+    <div class="cmp" id="cmp">
+      <button data-light="natural"><img data-cmp="natural" alt="目前設定在自然光下"><span>自然光<small>看色基準</small></span></button>
+      <button data-light="dim"><img data-cmp="dim" alt="目前設定在弱光下"><span>弱光<small>偏暗偏灰</small></span></button>
+      <button data-light="torch"><img data-cmp="torch" alt="目前設定在強光打燈下"><span>強光打燈<small>看種水、看裂</small></span></button>
+      <button data-light="warm"><img data-cmp="warm" alt="目前設定在店舖暖光下"><span>店舖暖光<small>會美化</small></span></button>
+    </div>
+
+    <div class="lights">
+      <div class="lcard">
+        <h4><i class="ld" style="--d:#fff4d6"></i>自然光</h4>
+        <p class="use">用途：判斷顏色（濃、陽、正、勻）的基準</p>
+        <p>建議在白天、靠窗的柔和散射光下觀察（例如北向窗戶或陰影處），把玉放在白紙上看。</p>
+        <p class="pit">陷阱：陽光直射太強，顏色會顯得變淺、刺眼；傍晚的光偏黃，也會讓顏色失真。</p>
+      </div>
+      <div class="lcard">
+        <h4><i class="ld" style="--d:#6f7680"></i>弱光（陰天、室內暗處）</h4>
+        <p class="use">用途：檢驗顏色「底子」是否扎實</p>
+        <p>光線不足時，顏色會變暗、偏灰，水頭也顯得較差；人眼在暗處對顏色本來就較不敏感。</p>
+        <p class="pit">反過來說：若一塊翠在弱光下仍綠得鮮明，代表顏色夠濃、夠陽。</p>
+      </div>
+      <div class="lcard">
+        <h4><i class="ld" style="--d:#e6f4ff"></i>強光打燈（白光手電筒）</h4>
+        <p class="use">用途：看種水、顆粒、棉、紋與裂</p>
+        <p>把手電筒貼著玉身打光，光會在玉裡擴散：光暈越大越均勻，種水越好；豆種只會出現一團集中的光點和顆粒感。裂會截斷光線，裂的另一側明顯變暗。</p>
+        <p class="pit">陷阱：燈下顏色會變淺、變透，看起來比實際好，所以「燈下不觀色」。宜用白光（約 5000–6500K）手電筒。</p>
+      </div>
+      <div class="lcard">
+        <h4><i class="ld" style="--d:#ffb84d"></i>店舖暖光、射燈</h4>
+        <p class="use">用途：展示（也就是美化）</p>
+        <p>偏黃的射燈、近距離聚光加上黑絨布托盤，會掩蓋灰、黃的底色，讓綠色顯得更濃、更鮮、更水潤。</p>
+        <p class="pit">陷阱：在店裡看中的貨，一定要拿到自然光下、放在白紙上再看一次。</p>
+      </div>
+    </div>
+
+    <h3 class="sub">看貨四步驟</h3>
+    <ol class="check">
+      <li><b>自然光＋白紙看色</b>在柔和的日光下，判斷濃、陽、正、勻與整體種水。</li>
+      <li><b>白光手電打燈</b>看光暈擴散範圍、顆粒、棉，以及紋和裂。</li>
+      <li><b>換光線、換角度</b>到弱光或不同背景再看，確認顏色穩定、沒有偏灰。</li>
+      <li><b>高價貨要證書</b>要求具公信力、可上網查驗的鑑定證書。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 瑕疵與真假 ============ -->
+<section class="block" id="flaw">
+  <div class="wrap">
+    <h2>瑕疵與真假<span class="en">FLAWS &amp; TREATMENTS</span></h2>
+    <p class="sec-lead">種水色之外，還要看「乾不乾淨」與「有沒有經過處理」。模擬器的「棉」滑桿和「紋裂」選項可以幫你建立直覺。</p>
+    <div class="flaws">
+      <div class="fcard"><h4>棉</h4><p>白色絮狀、團狀或點狀的包體。少量棉增添自然感，大片棉會降低透明度與價值。打燈時棉會散射光線而更明顯。</p></div>
+      <div class="fcard"><h4>紋與裂</h4><p>「紋」是已癒合的結構紋路，對光線影響小；「裂」是開放性的裂隙，打燈時光線過不去，影響耐久與價值，是看貨重點。</p></div>
+      <div class="fcard"><h4>黑點與癬</h4><p>深色礦物形成的黑點、黑色或墨綠色團塊（癬）。位置與大小會影響美觀，雕刻時常設法避開或巧雕利用。</p></div>
+      <div class="fcard"><h4>翠性（蒼蠅翅）</h4><p>晶體解理面反光形成的小片閃光，又稱「蒼蠅翅」「沙星」。豆種明顯、玻璃種幾乎看不見，是天然翡翠的特徵之一。</p></div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>類別</th><th>處理方式</th><th>常見特徵</th></tr></thead>
+        <tbody>
+          <tr><td>A貨</td><td>天然翡翠，只經切割、雕琢、拋光（可上蠟）</td><td>結構完整，光澤自然；這才是一般所說的「天然翡翠」。</td></tr>
+          <tr><td>B貨</td><td>強酸漂洗去除雜質，再灌注樹脂固結</td><td>結構受損，光澤偏蠟狀或樹脂感，表面放大可見網狀酸蝕紋；久了可能變黃、變脆。</td></tr>
+          <tr><td>C貨</td><td>人工染色</td><td>顏色浮在裂隙與顆粒之間，呈絲網狀分布，顏色可能不自然或褪色。</td></tr>
+          <tr><td>B+C貨</td><td>酸洗注膠後再染色</td><td>兼具上述兩者特徵。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note">B、C 貨單憑肉眼與燈光往往難以確定，常需紅外光譜等儀器檢測。購買高價翡翠時，請要求註明「天然翡翠（A貨）」或「未經處理」、可查驗的鑑定證書。</p>
+  </div>
+</section>
+
+<!-- ============ 速查表 ============ -->
+<section class="block" id="table">
+  <div class="wrap">
+    <h2>種水速查表<span class="en">CHEAT SHEET</span></h2>
+    <p class="sec-lead">把四大種水的重點放在一起比較。數值為常見的近似說法，實際分級各家略有不同。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>種水</th><th>透明度</th><th>約略水頭</th><th>結構／顆粒</th><th>光澤</th><th>打燈表現</th></tr></thead>
+        <tbody>
+          <tr><td>豆種</td><td>不透明～微透</td><td>不足一分</td><td>粗，肉眼可見豆粒</td><td>較弱</td><td>光點集中，可見顆粒與翠性</td></tr>
+          <tr><td>糯種</td><td>半透明</td><td>約一分</td><td>細，肉眼難辨顆粒</td><td>柔和溫潤</td><td>光暈柔和，擴散中等</td></tr>
+          <tr><td>冰種</td><td>透明</td><td>約二分</td><td>細密</td><td>玻璃光澤，可起膠</td><td>光線深入，擴散廣，可能見少量棉</td></tr>
+          <tr><td>玻璃種</td><td>完全透明</td><td>三分以上</td><td>極細，放大也難見</td><td>強玻璃光澤，起熒</td><td>幾乎整件透亮，光暈均勻</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>翡翠種水色・互動圖鑑</b> — 以 WebGL 即時模擬光線在玉石中的穿透、散射與吸收。</p>
+    <p>本頁模擬與數值皆為教學示意，用來建立直覺；實際評估請以實物在多種光源下比較，並以專業鑑定證書為準。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
+
+/* ================= Shader ================= */
+const FS=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform float uZoom;uniform float uShape;uniform float uSeed;
+uniform float uGrain;uniform float uWater;uniform float uCotton;
+uniform vec3 uSigma;uniform float uSat;uniform float uBright;uniform float uEven;uniform float uCover;uniform float uCrack;
+uniform vec3 uAmb;uniform vec3 uKey;uniform vec3 uKeyDir;uniform vec3 uFlashCol;uniform float uFlash;
+uniform vec3 uWB;uniform float uPercSat;uniform float uFlatter;uniform vec2 uPtr;
+uniform sampler2D uBg;
+
+float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+vec2 hash22(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xx+p3.yz)*p3.zy);}
+float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+ return mix(mix(hash12(i),hash12(i+vec2(1.,0.)),u.x),mix(hash12(i+vec2(0.,1.)),hash12(i+vec2(1.,1.)),u.x),u.y);}
+const mat2 RM=mat2(1.6,1.2,-1.2,1.6);
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vnoise(p);p=RM*p+vec2(3.1,1.7);a*=.5;}return s;}
+float fbm3(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*vnoise(p);p=RM*p+vec2(3.1,1.7);a*=.5;}return s/.875;}
+vec4 voronoi(vec2 x){
+ vec2 n=floor(x),f=fract(x);float f1=8.,f2=8.;vec2 id=vec2(0.);
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+  vec2 g=vec2(float(i),float(j));vec2 o=hash22(n+g);vec2 r=g+o-f;float d=dot(r,r);
+  if(d<f1){f2=f1;f1=d;id=n+g;}else if(d<f2){f2=d;}
+ }
+ return vec4(sqrt(f1),sqrt(f2),hash12(id+.37),hash12(id*1.7+4.1));
+}
+float shapeSD(vec2 p,out vec3 N,out float th){
+ N=vec3(0.,0.,1.);th=0.;
+ if(uShape<.5){
+  vec2 A=vec2(.88,.66);vec2 q=p/A;float r2=dot(q,q);float s=sqrt(max(1.-r2,0.));
+  vec2 g=-.55*(q/A)/max(s,.07);N=normalize(vec3(-g,1.));th=s;
+  return (sqrt(r2)-1.)*A.y;
+ }else if(uShape<1.5){
+  float R=.62,r=.22;float d=length(p);vec2 dir=p/max(d,1e-4);float s=(d-R)/r;
+  float z=sqrt(max(1.-s*s,0.));N=normalize(vec3(dir*s,max(z,.06)));th=z;
+  return abs(d-R)-r;
+ }else{
+  float Ro=.84,Ri=.24;float d=length(p);vec2 dir=p/max(d,1e-4);
+  float hw=(Ro-Ri)*.5,mid=(Ro+Ri)*.5;float t=(d-mid)/hw;float t2=t*t;float z=sqrt(max(1.-t2*t2,0.));
+  float dz=-.6*t2*t/max(z,.07)/hw;N=normalize(vec3(-dir*dz,1.));th=z;
+  return abs(d-mid)-hw;
+ }
+}
+vec3 bgAt(vec2 q,float b){return pow(texture2D(uBg,q*.36+.5,b).rgb,vec3(2.2));}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+float segHit(vec2 a,vec2 b,vec2 c,vec2 d){
+ vec2 r=b-a,s=d-c;float den=r.x*s.y-r.y*s.x;if(abs(den)<1e-6)return 0.;
+ vec2 ca=c-a;float t=(ca.x*s.y-ca.y*s.x)/den;float u=(ca.x*r.y-ca.y*r.x)/den;
+ return step(0.,t)*step(t,1.)*step(0.,u)*step(u,1.);
+}
+void main(){
+ float scl=min(uRes.x,uRes.y)*.5*uZoom;
+ vec2 p=(gl_FragCoord.xy-.5*uRes)/scl;
+ float px=1./scl;
+ vec3 N;float th;
+ float sd=shapeSD(p,N,th);
+ float alpha=1.-smoothstep(-px,px,sd);
+ vec3 Nf;float thf;
+ float inF=(1.-smoothstep(-.015,.02,shapeSD(uPtr,Nf,thf)))*step(.001,uFlash);
+ float dF=length(p-uPtr);
+ vec3 L=normalize(uKeyDir);
+ vec3 V=vec3(0.,0.,1.);
+ vec3 H=normalize(L+V);
+
+ /* 種：晶粒 */
+ float cell=mix(.105,.006,pow(uGrain,.6));
+ vec4 vo=voronoi(p/cell+uSeed*17.);
+ float edge=smoothstep(0.,.45,vo.y-vo.x);
+ float gn=vnoise(p/cell*3.1+uSeed*3.);
+ float gv=pow(1.-uGrain,1.25)*smoothstep(1.5*px,6.*px,cell);
+ /* 棉 */
+ float cf=fbm(p*2.4+vec2(uSeed*7.,3.));
+ float cloud=smoothstep(.62-.32*uCotton,.92-.25*uCotton,cf)*smoothstep(0.,.12,uCotton)*(.35+.65*uCotton);
+ float dots=smoothstep(.8,.94,vnoise(p*36.+uSeed*5.))*uCotton;
+ float streak=smoothstep(.58,.8,fbm3(vec2(p.x*1.4+p.y*.7,p.y*7.-p.x*1.8)+uSeed*2.3))*uCotton;
+ float cot=clamp(cloud+dots*.45+streak*.45,0.,1.);
+ /* 水 */
+ float we=uWater*mix(.6,1.,uGrain);
+ float tr=clamp(we*(1.-.85*cot)*(1.-gv*(.45*(1.-edge)+.4*abs(vo.z-.5))),0.,1.);
+ /* 色 */
+ float cfield=clamp((fbm(p*1.3+vec2(17.,uSeed*9.))-.2)/.6,0.,1.);
+ float soft=mix(.05,.4,uEven);
+ float thr=1.-uCover;
+ float pm=smoothstep(thr-soft,thr+soft,cfield);
+ pm=mix(pm,1.,smoothstep(.93,1.,uCover));
+ float vr=fbm(p*3.6+vec2(uSeed*3.,9.));
+ float dens=pm*mix(clamp(.15+2.2*(vr-.3),.05,1.3),1.,uEven);
+ vec2 vp=mat2(.8,-.6,.6,.8)*p;
+ float rf=fbm3(vec2(vp.x*1.1,vp.y*3.4)+uSeed*11.);
+ dens=clamp(dens+exp(-abs(rf-.5)*45.)*(1.-uEven)*smoothstep(0.,.25,uCover)*1.1,0.,1.4);
+ float bright=clamp(uBright+uFlatter*.3,0.,1.);
+ float satE=clamp(uSat*(1.+uFlatter*.25),0.,1.25);
+ float con=smoothstep(0.,.12,uSat);
+ vec3 sc3=uSigma*satE*4.2*dens;
+ float av=(sc3.r+sc3.g+sc3.b)/3.;
+ sc3=mix(vec3(av),sc3,mix(.5,1.,bright));
+ vec3 sig=sc3+vec3((1.-bright)*3.4*dens*con+.7*satE*dens)+vec3(.05);
+
+ /* 紋・裂 */
+ float crackVis=0.,crackSide=1.;
+ if(uCrack>.5&&uCrack<1.5){
+  float f1=fbm3(vec2(p.x*.9+p.y*.3,p.y*2.2)+uSeed*5.+4.)-.5;
+  float f2=fbm3(vec2(p.x*2.1,p.y*.8-p.x*.4)+uSeed*3.+9.)-.5;
+  crackVis=(exp(-abs(f1)*170.)+.7*exp(-abs(f2)*210.))*.55;
+ }else if(uCrack>1.5){
+  float a=uSeed*6.2831;vec2 nr=vec2(cos(a),sin(a));vec2 tg=vec2(-nr.y,nr.x);
+  vec2 c0=(hash22(vec2(uSeed*31.,2.))-.5)*.45;
+  float f=dot(p-c0,nr)+.025*(fbm3(p*3.+uSeed*7.)-.5);
+  float al=dot(p-c0,tg);
+  crackVis=exp(-abs(f)/(.0022+px*.7))*(1.-smoothstep(.36,.5,abs(al)));
+  crackSide=1.-.55*segHit(uPtr,p,c0-tg*.5,c0+tg*.5);
+ }
+
+ /* 反射光（漫射） */
+ vec3 base=vec3(.84,.87,.83);
+ base=mix(base,vec3(.95,.95,.93),cot*.75);
+ base*=1.+gv*((vo.z-.5)*.22+(gn-.5)*.2+(1.-edge)*.1);
+ vec3 alb=base*exp(-sig*mix(1.05,.95,tr)*(1.-.5*cot)*(1.+gv*((vo.w-.5)*.3-(1.-edge)*.25)));
+ alb*=mix(1.,.6,tr*tr);
+ float rim=mix(.6,1.,smoothstep(0.,.75,N.z));
+ float w=.35+.65*tr;
+ float dif=max((dot(N,L)+w)/(1.+w),0.);
+ float hemi=.55+.45*N.z;
+ float spot=exp(-dF*dF/.035)*uFlash;
+ vec3 diffuse=alb*(uAmb*hemi+uKey*dif+uFlashCol*spot*.35*(1.-inF))*rim;
+ /* 透視背景 */
+ float seeT=pow(tr,1.45);
+ vec2 rp=p*(1.-.16*th)-N.xy*.09;
+ float blur=mix(6.,.3,pow(tr,.7))+(1.-tr)*th*1.5;
+ vec3 under=bgAt(rp,blur);
+ float dR=length(rp-uPtr);
+ vec3 lu=uAmb+uKey*.55+uFlashCol*uFlash*exp(-dR*dR/.03)*.5*(1.-inF);
+ vec3 transmit=under*lu*exp(-sig*(.3+th*1.15))*mix(.35,1.,smoothstep(0.,.45,N.z));
+ /* 內部散射（膠感） */
+ vec3 sss=exp(-sig*.7)*(uAmb*.5+uKey*.55)*.28*tr*(1.-.5*tr)*(.4+.6*th);
+ /* 起熒 */
+ float q=smoothstep(.7,.95,.5*uWater+.5*uGrain)*(1.-cot);
+ vec3 Lf=normalize(vec3(-L.xy*1.1,.8));
+ float fl=pow(max(dot(N,Lf),0.),4.)*th;
+ vec3 fluo=vec3(.86,.95,1.)*exp(-sig*.25)*fl*q*.32*(dot(uKey,vec3(.333))+dot(uAmb,vec3(.333))*.6);
+ /* 光澤 */
+ float shin=mix(45.,520.,uGrain);
+ float ks=mix(.55,1.,uGrain);
+ float spec=pow(max(dot(N,H),0.),shin)*ks*(shin+8.)/25.*.12;
+ vec3 R=reflect(-V,N);
+ float win=smoothstep(.86,.985,dot(R,L));
+ float fres=.04+.96*pow(1.-clamp(N.z,0.,1.),5.);
+ vec3 refl=uKey*(spec+win*.28*ks)+uAmb*fres*.55;
+ /* 打燈光暈 */
+ float Rd=mix(.05,.95,pow(we,1.35))*(1.-.45*uCotton);
+ float g=exp(-dF/Rd);
+ float gW=exp(-dF/(Rd*1.6+.05));
+ float texL=max(1.+gv*((vo.z-.5)*1.3+(gn-.5)*.6-(1.-edge)*.45),0.);
+ vec3 tcol=exp(-sig*(.12+dF*.85+th*.35));
+ vec3 glow=uFlashCol*uFlash*inF*tcol*(g*texL*(1.-.5*cot)+gW*cot*.9)*crackSide;
+ /* 翠性（蒼蠅翅） */
+ float gm=(1.-smoothstep(.04,.16,vo.x))*step(.5,vo.w)*gv;
+ vec3 fn=normalize(vec3((hash22(vec2(vo.z*91.7,vo.w*47.3))-.5)*1.6,1.));
+ float gk=pow(max(dot(fn,H),0.),90.);
+ vec3 Lt=normalize(vec3(uPtr-p,.35));
+ float gt=pow(max(dot(fn,normalize(Lt+V)),0.),60.);
+ vec3 glint=gm*(uKey*gk*2.+uFlashCol*uFlash*inF*g*gt*1.5*crackSide);
+ float ck=uCrack>1.5?1.:.5;
+ vec3 crackAdd=crackVis*ck*((uAmb+uKey)*.14+uFlashCol*uFlash*inF*(gW*1.4+.12)*mix(vec3(1.),tcol,.5));
+ vec3 jade=mix(diffuse,transmit,seeT)+sss+fluo+refl+glow+glint+crackAdd;
+
+ /* 背景 */
+ vec3 Ns;float ths;
+ float inS=1.-smoothstep(-.03,.07,shapeSD(p+L.xy*.07,Ns,ths));
+ float ao=1.-.3*(1.-smoothstep(0.,.08,sd));
+ vec3 bt=bgAt(p,0.);
+ vec3 bl=uAmb*ao+uKey*.6*(1.-inS*(.6-.35*we))+uFlashCol*spot*.9*(1.-.8*inF);
+ vec3 bgc=bt*bl;
+ bgc+=bt*uKey*.35*inS*we*exp(-sig*.8);
+ bgc+=bt*uFlashCol*uFlash*inF*exp(-dF/Rd)*tcol*.55*exp(-max(sd,0.)/.045);
+
+ vec3 col=mix(bgc,jade,alpha);
+ col*=uWB;
+ col=aces(col);
+ float lum=dot(col,vec3(.2126,.7152,.0722));
+ col=mix(vec3(lum),col,uPercSat);
+ col=pow(clamp(col,0.,1.),vec3(1./2.2));
+ col+=(hash12(gl_FragCoord.xy+uSeed*91.)-.5)/255.;
+ gl_FragColor=vec4(col,1.);
+}`;
+
+/* ================= Data ================= */
+const LIGHTS={
+  natural:{name:'自然光',amb:[.62,.66,.72],key:[.86,.84,.80],flash:0,percSat:1,flatter:0,adapt:.85,
+    tip:'最接近翡翠真實顏色的光源。建議在白天靠窗、避開陽光直射的柔和光下觀察。',
+    watch:'判斷「濃、陽、正、勻」請以自然光為準。'},
+  dim:{name:'弱光',amb:[.19,.2,.23],key:[.12,.12,.13],flash:0,percSat:.6,flatter:-.15,adapt:.85,
+    tip:'光線不足時，顏色會變暗、偏灰，水頭也顯得較差；人眼在暗處本就對顏色較不敏感。',
+    watch:'若在弱光下仍看得出鮮明的顏色，代表顏色底子夠濃、夠陽。'},
+  torch:{name:'強光打燈',amb:[.035,.038,.048],key:[.03,.03,.035],flash:4.2,flashCol:[.96,.98,1],percSat:1,flatter:0,adapt:.3,
+    tip:'白光手電筒貼著玉身打光，觀察光暈擴散的範圍、顆粒、棉與紋裂。',
+    watch:'燈下顏色會變淺、變透，看起來比實際好——「燈下不觀色」。'},
+  warm:{name:'店舖暖光',amb:[.55,.42,.28],key:[1.5,1.12,.7],flash:0,percSat:1.18,flatter:.35,adapt:.55,
+    tip:'珠寶櫃台常用偏黃的射燈，會掩蓋灰、黃的底色，讓綠色顯得更濃、更鮮、更水潤。',
+    watch:'店裡看到的顏色，請務必拿到自然光下、放在白紙上再確認。'}
+};
+const ZHONG={
+  coarse:{name:'粗豆',grain:.08,water:.15,cotton:.4},
+  bean:{name:'細豆',grain:.3,water:.3,cotton:.32},
+  glut:{name:'糯種',grain:.45,water:.38,cotton:.3},
+  iceglut:{name:'冰糯',grain:.6,water:.55,cotton:.28},
+  ice:{name:'冰種',grain:.75,water:.7,cotton:.2},
+  hiice:{name:'高冰',grain:.86,water:.83,cotton:.1},
+  glass:{name:'玻璃種',grain:.97,water:.96,cotton:.02}
+};
+const ZHONG_ORDER=['coarse','bean','glut','iceglut','ice','hiice','glass'];
+const COLORS=[
+  {id:'none',name:'無色',hue:140,sat:0,bright:.9,even:1,cover:1,desc:'白底無色，價值全看種水；玻璃種無色者清透如水。'},
+  {id:'qingshui',name:'晴水',hue:165,sat:.26,bright:.9,even:.95,cover:1,desc:'淡而均勻的淺綠、藍綠，像晴天的湖水，種水好時清新雅緻。'},
+  {id:'apple',name:'蘋果綠',hue:105,sat:.6,bright:.85,even:.7,cover:.9,desc:'略帶黃調的鮮綠，明亮活潑。'},
+  {id:'yang',name:'陽綠',hue:135,sat:.62,bright:.9,even:.8,cover:.95,desc:'鮮陽明亮的綠，濃度略低於帝王綠，很受歡迎。'},
+  {id:'imperial',name:'帝王綠',hue:145,sat:.92,bright:.92,even:.95,cover:1,desc:'濃、陽、正、勻俱全的翠綠，配上好種水是綠色的頂點。'},
+  {id:'oil',name:'油青',hue:152,sat:.5,bright:.4,even:.9,cover:1,desc:'偏暗、帶灰的綠或藍綠，透明度常不錯，帶油脂光澤。'},
+  {id:'float',name:'飄花',hue:185,sat:.6,bright:.55,even:.12,cover:.3,desc:'顏色呈絲狀、團狀「漂浮」在透明底上，常見藍綠色（飄藍花）。'},
+  {id:'violet',name:'紫羅蘭',hue:275,sat:.42,bright:.85,even:.75,cover:.9,desc:'粉紫、茄紫、藍紫等，紫色翡翠也稱「春色」。'},
+  {id:'yellow',name:'黃翡',hue:42,sat:.6,bright:.8,even:.7,cover:.9,desc:'黃至褐黃色，多由鐵質氧化浸染而成，常見於原石皮下。'},
+  {id:'red',name:'紅翡',hue:14,sat:.7,bright:.7,even:.7,cover:.9,desc:'紅至橙紅色，同樣多為鐵質致色，以鮮紅透亮者為佳。'},
+  {id:'black',name:'墨翠',hue:145,sat:1,bright:0,even:1,cover:1,desc:'一般光線下漆黑如墨，強光透射時卻呈深綠色（右圖為打燈）。'}
+];
+const COLOR_BY_ID={};COLORS.forEach(c=>COLOR_BY_ID[c.id]=c);
+const GRADES=[
+  [.2,'豆種（粗豆）','晶粒粗大，肉眼可見一顆顆「豆粒」，幾乎不透光。'],
+  [.32,'豆種（細豆）','顆粒仍看得見但較細，微透明，質地稍細。'],
+  [.48,'糯種','顆粒細、肉眼難辨，半透明，質感柔潤如糯米。'],
+  [.6,'冰糯種','介於糯種與冰種之間，透明度明顯提升，帶柔和膠感。'],
+  [.75,'冰種','結構細密，清透如冰，可能帶少量棉絮。'],
+  [.88,'高冰種','比冰種更透、更乾淨，光澤強，開始有起膠、起熒的感覺。'],
+  [1.01,'玻璃種','晶粒極細，完全透明如玻璃，玻璃光澤強，可見起熒。']
+];
+const PTR_DEFAULT={0:[-.28,.22],1:[-.44,.44],2:[-.38,.38]};
+const TORCH_PTR={0:[.22,-.06],1:[.44,-.44],2:[.4,-.36]};
+const DEFAULT={grain:.75,water:.7,cotton:.2,hue:135,sat:.62,bright:.9,tone:0,even:.8,cover:.95,
+  light:'natural',intensity:1,shape:0,bg:'text',crack:0,seed:.37,ptr:[-.28,.22],zhongPreset:'ice',colorPreset:'yang'};
+let state=JSON.parse(JSON.stringify(DEFAULT));
+
+/* ================= Helpers ================= */
+function hsl2rgb(h,s,l){h=((h%360)+360)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r,g,b;
+  if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else [r,g,b]=[c,0,x];
+  return [r+m,g+m,b+m];}
+function hueSigma(h){
+  const lin=hsl2rgb(h,.9,.5).map(c=>Math.pow(c,2.2));
+  let s=lin.map(c=>-Math.log(Math.max(c,.03)));const mn=Math.min(...s);s=s.map(v=>v-mn);
+  const mx=Math.max(...s)||1;return s.map(v=>v/mx);
+}
+const effHue=s=>s.hue+s.tone*.6;
+function swatchCss(h,sat,bright){
+  if(sat<.06)return '#eceee8';
+  const S=Math.round(15+70*sat*(.35+.65*bright));
+  const L=Math.round(88-sat*50-(1-bright)*30*Math.min(1,sat*2));
+  return `hsl(${Math.round(h)} ${S}% ${Math.max(6,L)}%)`;
+}
+const waterEff=s=>s.water*mix(.6,1,s.grain);
+function gradeOf(s){const sc=.55*s.water+.45*s.grain;for(const g of GRADES)if(sc<g[0])return {name:g[1],desc:g[2]};return {name:GRADES[6][1],desc:GRADES[6][2]};}
+function onStone(x,y,shape){
+  if(shape===0)return (x/.88)**2+(y/.66)**2<.9;
+  const d=Math.hypot(x,y);
+  if(shape===1)return Math.abs(d-.62)<.19;
+  return Math.abs(d-.54)<.27;
+}
+function hueFamily(h){h=((h%360)+360)%360;
+  return h<25?'紅':h<68?'黃':h<100?'黃綠':h<168?'綠':h<205?'藍綠':h<250?'藍':h<335?'紫':'紅';}
+
+/* ================= Background textures ================= */
+const BG_CACHE={};
+function getBgCanvas(kind){
+  if(BG_CACHE[kind])return BG_CACHE[kind];
+  const S=1024,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  const noise=amt=>{const id=g.getImageData(0,0,S,S),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*amt;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}g.putImageData(id,0,0);};
+  if(kind==='text'||kind==='paper'){
+    g.fillStyle='#f1eee6';g.fillRect(0,0,S,S);noise(9);
+    if(kind==='text'){
+      g.fillStyle='#35332e';g.textBaseline='top';
+      g.font='500 34px "Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif';
+      const lines=['翡翠種水透字測試・玻璃種可清楚看見字跡','冰種字跡朦朧・糯種只見陰影・豆種不透光','一分水約透光三毫米・三分水通透見底','自然光看色・打燈看種水・燈下不觀色'];
+      let i=0;for(let y=10;y<S;y+=58,i++){g.fillText((lines[i%lines.length]+'　　').repeat(3),i%2?-60:12,y);}
+    }
+  }else if(kind==='velvet'){
+    g.fillStyle='#131315';g.fillRect(0,0,S,S);noise(8);
+    g.globalAlpha=.07;g.strokeStyle='#fff';g.lineWidth=1;
+    for(let k=0;k<1600;k++){const x=Math.random()*S,y=Math.random()*S,a=Math.random()*6.28,l=3+Math.random()*7;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+    g.globalAlpha=1;
+  }else{
+    const gr=g.createRadialGradient(S*.45,S*.42,60,S*.5,S*.5,S*.78);gr.addColorStop(0,'#f0c9ad');gr.addColorStop(1,'#cf9877');
+    g.fillStyle=gr;g.fillRect(0,0,S,S);
+    g.strokeStyle='rgba(120,62,40,.2)';g.lineCap='round';
+    const curve=(pts,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(pts[0],pts[1]);g.bezierCurveTo(pts[2],pts[3],pts[4],pts[5],pts[6],pts[7]);g.stroke();};
+    curve([60,300,300,250,600,330,980,260],4);curve([40,520,320,470,620,600,960,560],4);curve([420,980,380,760,460,520,640,80],3);
+    for(let k=0;k<260;k++){const x=Math.random()*S,y=Math.random()*S;curve([x,y,x+20,y+8,x+40,y-6,x+60,y+4],1);}
+    noise(7);
+  }
+  BG_CACHE[kind]=c;return c;
+}
+
+/* ================= Renderer ================= */
+function compile(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+class JadeRenderer{
+  constructor(canvas,preserve){
+    this.c=canvas;
+    const o={antialias:false,alpha:false,depth:false,stencil:false,preserveDrawingBuffer:!!preserve};
+    const gl=canvas.getContext('webgl',o)||canvas.getContext('experimental-webgl',o);
+    if(!gl)throw new Error('WebGL unavailable');
+    this.gl=gl;
+    const p=gl.createProgram();
+    gl.attachShader(p,compile(gl,gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(p,compile(gl,gl.FRAGMENT_SHADER,FS));
+    gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+    gl.useProgram(p);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    this.u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+    for(let i=0;i<n;i++){const info=gl.getActiveUniform(p,i);this.u[info.name]=gl.getUniformLocation(p,info.name);}
+    this.tex={};this.cur=null;
+    if(this.u.uBg)gl.uniform1i(this.u.uBg,0);
+  }
+  bindBg(name){
+    const gl=this.gl;
+    if(!this.tex[name]){
+      const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,getBgCanvas(name));
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+      this.tex[name]=t;this.cur=name;return;
+    }
+    if(this.cur!==name){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.tex[name]);this.cur=name;}
+  }
+  set(name,...v){const l=this.u[name];if(!l)return;const gl=this.gl;
+    if(v.length===1)gl.uniform1f(l,v[0]);else if(v.length===2)gl.uniform2f(l,v[0],v[1]);else gl.uniform3f(l,v[0],v[1],v[2]);}
+  render(s,zoom){
+    const gl=this.gl,W=this.c.width,H=this.c.height;
+    if(gl.isContextLost())return;
+    gl.viewport(0,0,W,H);this.bindBg(s.bg);
+    const Lt=LIGHTS[s.light],k=s.intensity;
+    const amb=Lt.amb.map(v=>v*k),key=Lt.key.map(v=>v*k),flash=(Lt.flash||0)*k,fc=Lt.flashCol||[1,1,1];
+    let kd=s.light==='torch'?[-.35,.45,.8]:[s.ptr[0]*.85,s.ptr[1]*.85,.75];
+    const kl=Math.hypot(...kd);kd=kd.map(v=>v/kl);
+    const cl=[0,1,2].map(i=>amb[i]+key[i]+fc[i]*flash*.1);
+    const lum=.2126*cl[0]+.7152*cl[1]+.0722*cl[2]||1;
+    const wb=cl.map(v=>1/(1+(v/lum-1)*Lt.adapt));
+    const sg=hueSigma(effHue(s));
+    this.set('uRes',W,H);this.set('uZoom',zoom||.95);this.set('uShape',s.shape);this.set('uSeed',s.seed);
+    this.set('uGrain',s.grain);this.set('uWater',s.water);this.set('uCotton',s.cotton);
+    this.set('uSigma',sg[0],sg[1],sg[2]);this.set('uSat',s.sat);this.set('uBright',s.bright);
+    this.set('uEven',s.even);this.set('uCover',s.cover);this.set('uCrack',s.crack);
+    this.set('uAmb',...amb);this.set('uKey',...key);this.set('uKeyDir',...kd);
+    this.set('uFlashCol',...fc);this.set('uFlash',flash);this.set('uWB',...wb);
+    this.set('uPercSat',Lt.percSat);this.set('uFlatter',Lt.flatter);this.set('uPtr',s.ptr[0],s.ptr[1]);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+}
+
+/* ================= Main canvas ================= */
+const canvas=$('#gl');
+let R=null;
+try{R=new JadeRenderer(canvas,false);}catch(e){console.warn(e);$('#nogl').hidden=false;}
+let raf=0;
+function requestRender(){if(!R||raf)return;raf=requestAnimationFrame(()=>{raf=0;R.render(state,.95);});}
+function fitCanvas(){
+  const r=canvas.getBoundingClientRect();if(!r.width)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  let w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  const maxPix=2.4e6;if(w*h>maxPix){const k=Math.sqrt(maxPix/(w*h));w=Math.round(w*k);h=Math.round(h*k);}
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  requestRender();
+}
+if(window.ResizeObserver)new ResizeObserver(fitCanvas).observe(canvas);else window.addEventListener('resize',fitCanvas);
+fitCanvas();
+
+let dragging=false;
+function setPtrFromEvent(e){
+  const r=canvas.getBoundingClientRect(),m=Math.min(r.width,r.height)/2*.95;
+  state.ptr=[(e.clientX-r.left-r.width/2)/m,-(e.clientY-r.top-r.height/2)/m];
+  requestRender();scheduleLightText();
+}
+canvas.addEventListener('pointerdown',e=>{dragging=true;try{canvas.setPointerCapture(e.pointerId);}catch(_){}setPtrFromEvent(e);});
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||dragging)setPtrFromEvent(e);});
+['pointerup','pointercancel'].forEach(t=>canvas.addEventListener(t,()=>{dragging=false;}));
+canvas.addEventListener('keydown',e=>{
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+  if(!d)return;e.preventDefault();
+  state.ptr=[clamp(state.ptr[0]+d[0]*.05,-1.4,1.4),clamp(state.ptr[1]+d[1]*.05,-1,1)];
+  requestRender();scheduleLightText();
+});
+let ltTimer=0;
+function scheduleLightText(){clearTimeout(ltTimer);ltTimer=setTimeout(updateLightText,120);}
+
+/* ================= Thumbnails ================= */
+let TR=null,TC=null;
+try{TC=document.createElement('canvas');TC.width=480;TC.height=360;TR=new JadeRenderer(TC,true);}catch(e){TR=null;}
+function snap(s){TR.render(s,1.18);return TC.toDataURL('image/jpeg',.86);}
+const queue=[];let qBusy=false;
+function enqueue(fn){queue.push(fn);if(!qBusy){qBusy=true;setTimeout(runQ,20);}}
+function runQ(){const t0=performance.now();while(queue.length&&performance.now()-t0<28)queue.shift()();
+  if(queue.length)setTimeout(runQ,16);else qBusy=false;}
+const torchPtr=s=>onStone(s.ptr[0],s.ptr[1],s.shape)?s.ptr:TORCH_PTR[s.shape];
+
+function buildStaticThumbs(){
+  if(!TR){$$('img[data-thumb]').forEach(i=>i.closest('.pics').style.display='none');return;}
+  const gColor={hue:140,sat:.38,bright:.85,tone:0,even:.55,cover:.75};
+  ['coarse','glut','ice','glass'].forEach(z=>{
+    const zs=ZHONG[z];
+    const base=Object.assign({},DEFAULT,gColor,{grain:zs.grain,water:zs.water,cotton:zs.cotton,seed:.61,crack:0,shape:0,intensity:1});
+    enqueue(()=>{$(`img[data-thumb="g-${z}-n"]`).src=snap(Object.assign({},base,{light:'natural',bg:'text',ptr:[-.3,.3]}));});
+    enqueue(()=>{$(`img[data-thumb="g-${z}-t"]`).src=snap(Object.assign({},base,{light:'torch',bg:'paper',ptr:[.22,-.06]}));});
+  });
+  COLORS.forEach(c=>{
+    const base=Object.assign({},DEFAULT,{grain:.74,water:.66,cotton:.16,seed:.23,crack:0,shape:0,tone:0,
+      hue:c.hue,sat:c.sat,bright:c.bright,even:c.even,cover:c.cover,bg:'paper',intensity:1});
+    enqueue(()=>{const im=$(`img[data-thumb="c-${c.id}-n"]`);if(im)im.src=snap(Object.assign({},base,{light:'natural',ptr:[-.3,.3]}));});
+    if(c.id==='black')enqueue(()=>{const im=$(`img[data-thumb="c-${c.id}-t"]`);if(im)im.src=snap(Object.assign({},base,{light:'torch',ptr:[.22,-.06]}));});
+  });
+}
+let cmpTimer=0;
+function scheduleCompare(){if(!TR)return;clearTimeout(cmpTimer);cmpTimer=setTimeout(()=>{
+  ['natural','dim','torch','warm'].forEach(l=>enqueue(()=>{
+    const s=Object.assign({},state,{light:l});if(l==='torch')s.ptr=torchPtr(state);
+    $(`img[data-cmp="${l}"]`).src=snap(s);
+  }));
+},350);}
+
+/* ================= UI build ================= */
+// 種水 presets
+const zp=$('#zhong-presets');
+ZHONG_ORDER.forEach(k=>{const b=document.createElement('button');b.className='chip';b.dataset.z=k;b.textContent=ZHONG[k].name;zp.appendChild(b);});
+// color presets
+const cp=$('#color-presets');
+COLORS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.dataset.c=c.id;
+  b.innerHTML=`<i class="sw" style="background:${swatchCss(c.hue,c.sat,c.bright)}"></i>${c.name}`;cp.appendChild(b);});
+// color gallery
+const cg=$('#colors');
+COLORS.forEach(c=>{
+  const b=document.createElement('button');b.className='ccard';b.dataset.c=c.id;b.dataset.go='1';
+  const two=c.id==='black';
+  b.innerHTML=`<div class="pics ${two?'':'one'}"><figure><img data-thumb="c-${c.id}-n" alt="${c.name}，自然光">${two?'<figcaption>自然光</figcaption>':''}</figure>${two?`<figure><img data-thumb="c-${c.id}-t" alt="${c.name}，強光打燈"><figcaption>打燈</figcaption></figure>`:''}</div><div class="t"><b>${c.name}</b><p>${c.desc}</p></div>`;
+  cg.appendChild(b);
+});
+// move stage options into panel on small screens
+const stageOpts=$('#stage-opts'),mobileOpts=$('#mobile-opts');
+const mq=window.matchMedia('(max-width:620px)');
+function placeOpts(){
+  if(mq.matches){if(stageOpts.parentElement!==mobileOpts){mobileOpts.appendChild(stageOpts);stageOpts.classList.add('mobile-show');}}
+  else if(stageOpts.parentElement===mobileOpts){$('.stage').after(stageOpts);stageOpts.classList.remove('mobile-show');}
+}
+mq.addEventListener?mq.addEventListener('change',placeOpts):mq.addListener(placeOpts);placeOpts();
+
+/* sliders */
+const SL={grain:'s-grain',water:'s-water',cotton:'s-cotton',sat:'s-sat',bright:'s-bright',tone:'s-tone',even:'s-even',cover:'s-cover',intensity:'s-intensity'};
+const ZKEYS=['grain','water','cotton'],CKEYS=['sat','bright','tone','even','cover'];
+function sliderToState(k,v){v=+v;return k==='tone'?v:v/100;}
+function stateToSlider(k){return k==='tone'?state.tone:Math.round(state[k]*100);}
+Object.entries(SL).forEach(([k,id])=>{
+  const el=document.getElementById(id);
+  el.addEventListener('input',()=>{
+    state[k]=sliderToState(k,el.value);
+    if(ZKEYS.includes(k))state.zhongPreset=null;
+    if(CKEYS.includes(k))state.colorPreset=null;
+    update();
+  });
+});
+function syncUI(){
+  Object.entries(SL).forEach(([k,id])=>{document.getElementById(id).value=stateToSlider(k);});
+  $$('#seg-light button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===state.light)));
+  $$('.seg[data-key] button').forEach(b=>{const key=b.parentElement.dataset.key;b.setAttribute('aria-pressed',String(String(state[key])===b.dataset.v));});
+  $$('#zhong-presets .chip').forEach(b=>b.classList.toggle('on',b.dataset.z===state.zhongPreset));
+  $$('#color-presets .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===state.colorPreset));
+}
+function applyZhong(k){const z=ZHONG[k];Object.assign(state,{grain:z.grain,water:z.water,cotton:z.cotton,zhongPreset:k});update(true);}
+function applyColor(id){const c=COLOR_BY_ID[id];Object.assign(state,{hue:c.hue,sat:c.sat,bright:c.bright,even:c.even,cover:c.cover,tone:0,colorPreset:id});update(true);}
+function setLight(l){
+  state.light=l;
+  if(l==='torch'&&!onStone(state.ptr[0],state.ptr[1],state.shape))state.ptr=TORCH_PTR[state.shape].slice();
+  update(true);
+}
+const goLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.closest('#seg-light')){setLight(t.dataset.v);return;}
+  const seg=t.closest('.seg[data-key]');
+  if(seg){
+    const key=seg.dataset.key;let v=t.dataset.v;
+    if(key!=='bg')v=+v;
+    state[key]=v;
+    if(key==='shape')state.ptr=(state.light==='torch'?TORCH_PTR:PTR_DEFAULT)[v].slice();
+    update(true);return;
+  }
+  if(t.dataset.z){applyZhong(t.dataset.z);if(!t.closest('.panel'))goLab();return;}
+  if(t.dataset.c){applyColor(t.dataset.c);if(t.dataset.go)goLab();return;}
+  if(t.dataset.light){setLight(t.dataset.light);goLab();return;}
+  if(t.id==='btn-seed'){state.seed=Math.random();update();return;}
+  if(t.id==='btn-reset'){state=JSON.parse(JSON.stringify(DEFAULT));update(true);return;}
+});
+
+/* ================= Readouts ================= */
+function colorName(s){
+  if(s.colorPreset)return COLOR_BY_ID[s.colorPreset].name;
+  if(s.sat<.08)return '無色';
+  if(s.bright<.15&&s.sat>.75)return '墨翠';
+  const fam=hueFamily(effHue(s));
+  if(s.cover<.4)return `飄${fam}花`;
+  const depth=s.sat<.3?'淡':s.sat<.55?'淺':s.sat<.8?'':'濃';
+  const dark=s.bright<.35?'暗':'';
+  if(fam==='紅'||fam==='黃')return depth+dark+fam+'翡';
+  if(fam==='紫')return depth+dark+'紫';
+  return (depth+dark+fam)||fam;
+}
+function toneSides(h){const f=hueFamily(h);
+  if(f==='紫'||f==='藍')return ['偏藍','偏紅'];
+  if(f==='紅'||f==='黃')return ['偏紅','偏黃'];
+  return ['偏黃','偏藍'];}
+function setMeter(id,v){$(id).style.width=Math.round(clamp(v,0,1)*100)+'%';}
+function torchLevel(s){
+  const rd=mix(.05,.95,Math.pow(waterEff(s),1.35))*(1-.45*s.cotton);
+  return rd<.15?'集中一小團（光進不去）':rd<.35?'中等範圍':rd<.6?'擴散寬廣':'幾乎整件透亮';
+}
+function updateLightText(){
+  const L=LIGHTS[state.light];
+  $('#ro-light').textContent=L.name;
+  let t=L.tip;
+  if(state.light==='torch'){
+    const on=onStone(state.ptr[0],state.ptr[1],state.shape);
+    t+=on?` 目前光暈：${torchLevel(state)}。`:' 手電筒目前不在玉上，拖曳到玉上試試。';
+    if(state.crack===2)t+=' 裂會截斷光線：把燈移到裂的另一側比較看看。';
+    if(state.cotton>.35)t+=' 棉在燈下會更明顯。';
+  }else if(state.light==='natural'&&state.bg==='velvet'){
+    t+=' 黑絨布底會讓玉顯得更水潤，看色請改用白紙。';
+  }
+  $('#ro-light-desc').textContent=t;
+  $('#ro-light-watch').textContent=L.watch;
+  $('#hint').textContent=state.light==='torch'?'拖曳手電筒到玉上，看光暈擴散':'拖曳或移動滑鼠，改變光源方向';
+}
+function updateReadouts(){
+  const s=state,g=gradeOf(s),we=waterEff(s),fen=we*3.4;
+  $('#ro-zhong').textContent=g.name;
+  $('#ro-fen').textContent=fen<.5?'不足半分水・光線幾乎透不進':`約 ${fen.toFixed(1)} 分水・光可透入約 ${(fen*3).toFixed(1)} mm`;
+  let d=g.desc;
+  if(s.water-s.grain>.45)d+=' ⚠ 顆粒粗卻很透明，現實中少見——種與水通常相伴。';
+  else if(s.grain-s.water>.45)d+=' ⚠ 結構細卻不透，可能是棉多、顏色深或料子偏乾。';
+  if(s.cotton>.55)d+=' 棉多，明顯降低透明度。';else if(s.cotton<.08)d+=' 幾乎無棉，非常乾淨。';
+  $('#ro-zhong-desc').textContent=d;
+  // depth bar
+  const mm=Math.min(fen*3,10);
+  $('#depth-fill').style.width=(mm*10)+'%';
+  $('#depth-txt').textContent=`${g.name}・${fen<.5?'不足半分水':'約 '+fen.toFixed(1)+' 分水（'+(fen*3).toFixed(1)+' mm）'}`;
+  // color
+  const name=colorName(s);
+  $('#ro-color').textContent=name;
+  const h=effHue(s),[sl,sr]=toneSides(h);
+  $('#tone-l').textContent=sl;$('#tone-r').textContent=sr;
+  const none=s.sat<.08;
+  const nong=none?'—':s.sat<.3?'淡':s.sat<.55?'中等':s.sat<.8?'濃':'極濃';
+  const yang=none?'—':s.bright<.3?'陰暗發灰':s.bright<.6?'稍暗':s.bright<.8?'明亮':'鮮陽';
+  const at=Math.abs(s.tone);
+  const zheng=none?'—':at<12?'純正':(at<30?'略':'')+(s.tone<0?sl:sr);
+  const yun=none?'—':s.even<.35?'不勻':s.even<.7?'尚勻':'均勻';
+  $('#q-nong').textContent=nong;$('#q-yang').textContent=yang;$('#q-zheng').textContent=zheng;$('#q-yun').textContent=yun;
+  setMeter('#qb-nong',none?0:s.sat);setMeter('#qb-yang',none?0:s.bright);setMeter('#qb-zheng',none?0:1-at/50);setMeter('#qb-yun',none?0:s.even);
+  let cd;
+  if(none)cd='無色翡翠的價值主要看種水，乾淨通透者依然珍貴。';
+  else{
+    const cov=s.cover<.4?'顏色呈飄花、點綴分布':s.cover<.8?'部分有色':'滿色';
+    cd=`${cov}。`;
+    if(s.sat>.75&&s.bright>.75&&at<12&&s.even>.75)cd+='濃陽正勻俱佳，屬高檔顏色。';
+    else if(s.bright<.3)cd+='顏色偏陰暗，價值會大打折扣；注意在暖光下灰調容易被掩蓋。';
+    else if(s.sat<.3)cd+='顏色偏淡，搭配好種水仍能清雅耐看。';
+    else if(s.even<.35)cd+='可見色根、色團，分布不均。';
+    if(s.sat>.7&&we<.35)cd+=' 色濃加上水短，整體會顯得沉悶。';
+  }
+  $('#ro-color-desc').textContent=cd;
+  // slider tracks for colour
+  const sw=(sat,br)=>swatchCss(h,sat,br);
+  $('#s-sat').style.setProperty('--track',`linear-gradient(90deg,${sw(.04,.9)},${sw(.5,.9)},${sw(1,.9)})`);
+  $('#s-bright').style.setProperty('--track',`linear-gradient(90deg,${sw(Math.max(s.sat,.4),0)},${sw(Math.max(s.sat,.4),1)})`);
+  $('#s-tone').style.setProperty('--track',`linear-gradient(90deg,${swatchCss(s.hue-30,.7,.9)},${swatchCss(s.hue,.7,.9)},${swatchCss(s.hue+30,.7,.9)})`);
+  $('#s-cover').style.setProperty('--track',`linear-gradient(90deg,#e6ebe7,${sw(Math.max(s.sat,.4),Math.max(s.bright,.5))})`);
+  // outputs
+  $('#o-grain').textContent=Math.round(s.grain*100);
+  $('#o-water').textContent=Math.round(s.water*100);
+  $('#o-cotton').textContent=Math.round(s.cotton*100);
+  $('#o-sat').textContent=Math.round(s.sat*100);
+  $('#o-bright').textContent=Math.round(s.bright*100);
+  $('#o-tone').textContent=s.tone===0?'0':(s.tone>0?'+':'')+s.tone;
+  $('#o-even').textContent=Math.round(s.even*100);
+  $('#o-cover').textContent=Math.round(s.cover*100);
+  // badge
+  $('#badge').textContent=`${g.name} · ${name} · ${LIGHTS[s.light].name}`;
+  updateLightText();
+}
+function update(){syncUI();requestRender();updateReadouts();scheduleCompare();}
+
+syncUI();updateReadouts();requestRender();
+setTimeout(()=>{buildStaticThumbs();scheduleCompare();},60);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{
+  // re-draw the text background once the serif web font is available
+  if(!BG_CACHE.text)return;delete BG_CACHE.text;
+  [R,TR].forEach(r=>{if(r&&r.tex.text){r.gl.deleteTexture(r.tex.text);delete r.tex.text;r.cur=null;}});
+  requestRender();
+});
+})();
+</script>
+</body>
+</html>
