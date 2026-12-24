@@ -52,7 +52,7 @@ function hueFamily(h){h=((h%360)+360)%360;
 /* ================= 即時算圖 ================= */
 const canvas=$('#gl'),prog=$('#prog');
 const touch=window.matchMedia('(pointer:coarse)').matches;
-let T=null,main=null,U=null,quality=touch?.65:1,lowered=false,passes=1,slow=0,warm=0,fence=null,raf=0,stageVisible=true,cmpVisible=false,shown=false;
+let T=null,main=null,U=null,baseQ=touch?.65:1,quality=baseQ,lowered=false,passes=1,slow=0,fast=0,warm=0,fence=null,raf=0,stageVisible=true,cmpVisible=false,shown=false;
 const jobs=[];
 const maxN=()=>state.light==='torch'?1100:700;
 const aspect=()=>{const r=canvas.getBoundingClientRect();return r.width&&r.height?r.width/r.height:4/3;};
@@ -75,7 +75,9 @@ function waitGpu(){
   if(++warm>4){ // 前幾格包含編譯與上傳，不列入判斷
     if(ms<9)passes=Math.min(12,Math.ceil(passes*1.4));else if(ms>22)passes=Math.max(1,Math.floor(passes*.7));
     if(passes===1&&ms>70)slow++;else slow=0;
+    if(lowered&&ms/passes<38&&main&&main.n<80)fast++;else fast=0;
     if(slow>4&&quality>.45){slow=0;warm=2;lowered=true;quality*=.78;fit();}
+    else if(fast>10){fast=0;warm=2;quality=Math.min(baseQ,quality/.78);if(quality>baseQ*.99){quality=baseQ;lowered=false;}fit();} // 負擔變輕（例如關掉手電筒）就升回原解析度
     else if(passes>=5&&quality<1&&!lowered){warm=2;passes=2;quality=Math.min(1,quality*1.3);fit();} // 手機夠快就提高解析度
   }
   if(more())schedule();
