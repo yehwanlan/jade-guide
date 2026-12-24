@@ -1,0 +1,36 @@
+<!DOCTYPE html><meta charset="utf-8"><title>render</title>
+<style>body{margin:0;background:#888;font:12px sans-serif;color:#fff}#g{display:flex;flex-wrap:wrap;gap:4px;padding:4px}figure{margin:0}canvas{display:block}</style>
+<div id="g"></div>
+<script src="../js/backdrops.js"></script><script src="../js/jade-tracer.js"></script><script src="../js/presets.js"></script>
+<script>
+const Z={};for(const k in JadePresets.ZHONG){const z=JadePresets.ZHONG[k];Z[k]=[z.grain,z.water,z.cotton];}
+const BASE={grain:.75,water:.7,cotton:.2,hue:148,sat:.5,bright:.9,tone:0,even:.8,cover:.95,light:'natural',intensity:1,shape:0,bg:'text',crack:0,seed:.37,az:0,el:.86,zoom:1,sun:[-2.45,.88],torch:null};
+let J=null;
+async function ready(shape){if(!J)J=new Jade.JadeTracer(document.createElement('canvas'),JadeBackdrops.get);const p=J.tracer(shape);while(!J.ready(p))await new Promise(r=>setTimeout(r,30));}
+const mc=new MessageChannel();let mcq=[];mc.port1.onmessage=()=>mcq.shift()();const soon=f=>{mcq.push(f);mc.port2.postMessage(0);};/* 視窗在背景時 setTimeout 會被限速，改用 MessageChannel */
+const tick=()=>new Promise(r=>{const gl=J.gl,f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const c=()=>{const v=gl.clientWaitSync(f,0,0);if(v===gl.TIMEOUT_EXPIRED)soon(c);else{gl.deleteSync(f);r();}};c();});
+async function shot(o,w=400,h=300,spp=200,label=''){
+  const s=Object.assign({},BASE,o);if(o.z){[s.grain,s.water,s.cotton]=Z[o.z];}
+  await ready(s.shape);const tg=J.target(w,h),U=J.uniforms(s,w/h),t0=performance.now();
+  while(tg.n<spp){if(!J.accumulate(tg,s,U,Math.min(40,spp-tg.n))){await new Promise(r=>setTimeout(r,20));continue;}await tick();}
+  const cv=document.createElement('canvas');J.read(tg,U,cv);J.free(tg);
+  const f=document.createElement('figure');f.append(cv,label+' '+Math.round(performance.now()-t0)+'ms');document.getElementById('g').append(f);return cv;}
+const clear=()=>{document.getElementById('g').innerHTML='';};
+const info=()=>{const e=J.gl.getExtension('WEBGL_debug_renderer_info');return [e&&J.gl.getParameter(e.UNMASKED_RENDERER_WEBGL),J.f32,J.linF,!!J.par];};
+const save=(cv,name,q=.88)=>new Promise(r=>cv.toBlob(async b=>{await fetch('/save/'+name,{method:'POST',body:b});r(b.size);},'image/jpeg',q));
+/* 重新產生 img/ 內所有圖片：先執行 python tools/serve.py，開 http://localhost:8765/tools/render.html，在主控台輸入 renderAll() */
+async function renderAll(only){
+  await document.fonts.load('600 45px "Noto Serif TC"','翡翠').catch(()=>{});
+  const jobs=[],D=o=>{const s=Object.assign({},BASE,o);s.torch=Jade.defaultTorch(s);if(s.crack)s.focus=Jade.flawAnchor(s);return s;};
+  const add=(n,o,w=640,h=480,spp=1500)=>{if(!only||n.startsWith(only))jobs.push([n,D(o),w,h,spp]);};
+  add('poster',{hue:135,sat:.62},960,720,2500);
+  const g={hue:135,sat:.42,bright:.86,even:.6,cover:.8,seed:.61,zoom:1.18};
+  for(const z of ['coarse','glut','ice','glass']){add('g-'+z+'-n',{z,...g});add('g-'+z+'-t',{z,...g,light:'torch',bg:'paper'},640,480,3000);}
+  for(const c of JadePresets.COLORS){const o={grain:.76,water:.7,cotton:.16,hue:c.hue,sat:c.sat,bright:c.bright,even:c.even,cover:c.cover,seed:.23,bg:'paper',zoom:1.18};add('c-'+c.id+'-n',o);if(c.id==='black')add('c-black-t',{...o,light:'torch'},640,480,3000);}
+  const f={hue:150,sat:.26,bright:.9,even:.9,cover:1,grain:.8,water:.74,cotton:.06,bg:'wood'};
+  add('f-vein-n',{...f,shape:1,crack:1,seed:.37,zoom:2.1});add('f-vein-t',{...f,shape:1,crack:1,seed:.37,zoom:2.1,light:'torch',bg:'paper',intensity:.42},640,480,3000);
+  add('f-crack-n',{...f,crack:2,seed:.37,zoom:1.7});add('f-crack-t',{...f,crack:2,seed:.37,zoom:1.7,light:'torch',bg:'paper'},640,480,3000);
+  for(const [n,s,w,h,spp] of jobs){const cv=await shot(s,w,h,spp,n);cv.style.width='290px';await save(cv,n+'.jpg');}
+  return jobs.length;
+}
+</script>
