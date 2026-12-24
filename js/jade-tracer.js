@@ -16,7 +16,7 @@ const V={
 /* ================= 幾何（JS 與 GLSL 共用同一組尺寸） ================= */
 const CAB={a:.88,b:.66,top:.45,bot:.22};
 const TOR={R:.725,r:.152};
-const KOU={mid:.54,hw:.32,hh:.165,rr:.155};
+const KOU={mid:.54,hw:.32,hh:.165,rr:.155,bh:.2,rc:.75,k:.04}; // rc：正反兩面微微鼓起的弧度
 
 const VS=`#version 300 es
 layout(location=0) in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
@@ -81,6 +81,7 @@ uniform vec2 uRes;uniform uint uFrame;uniform float uBlend;
 uniform vec3 uCam,uCR,uCU,uCF;uniform float uTan,uLens,uFocus;uniform vec2 uShift;
 uniform float uSs,uMaj,uG,uCotS,uCotA,uCotB,uGrS,uGrV,uRough,uHaze;
 uniform vec3 uSa,uSa0;uniform float uEven,uCover;
+vec3 lim(vec3 c,float m){return c*min(1.,m/max(max(c.r,max(c.g,c.b)),1e-4));} /* 壓低過亮的取樣但保留色相 */
 uniform int uFlaw;uniform vec3 uCkC[2],uCkN[2],uCkU[2];uniform vec4 uCkP[2];
 uniform vec3 uVnC,uVnN;uniform float uVnP;
 uniform int uNK;uniform vec3 uK[4],uKU[4],uKV[4],uKC[4];uniform vec4 uKS[4];
@@ -113,7 +114,9 @@ float sdS(vec3 p){p.y-=HY+.001;return length(vec2(length(p.xz)-${TOR.R},p.y))-${
 vec3 nrm(vec3 p){p.y-=HY+.001;float l=length(p.xz);vec2 e=p.xz/max(l,1e-5);float x=l-${TOR.R};return normalize(vec3(e.x*x,p.y,e.y*x));}
 #else
 const float HY=${KOU.hh};const float RMAX=${(KOU.mid+KOU.hw).toFixed(4)};
-float sdS(vec3 p){p.y-=HY+.001;vec2 q=abs(vec2(length(p.xz)-${KOU.mid},p.y))-vec2(${(KOU.hw-KOU.rr).toFixed(4)},${(KOU.hh-KOU.rr).toFixed(4)});return length(max(q,0.))+min(max(q.x,q.y),0.)-${KOU.rr};}
+float sdS(vec3 p){p.y-=HY+.001;float x=length(p.xz)-${KOU.mid};vec2 q=abs(vec2(x,p.y))-vec2(${(KOU.hw-KOU.rr).toFixed(4)},${(KOU.bh-KOU.rr).toFixed(4)});
+ float a=length(max(q,0.))+min(max(q.x,q.y),0.)-${KOU.rr},b=length(vec2(x,abs(p.y)+${(KOU.rc-KOU.hh).toFixed(4)}))-${KOU.rc},h=clamp(.5+.5*(a-b)/${KOU.k},0.,1.);
+ return mix(b,a,h)+${KOU.k}*h*(1.-h);}
 vec3 nrm(vec3 p){vec2 e=vec2(.0008,-.0008);return normalize(e.xyy*sdS(p+e.xyy)+e.yyx*sdS(p+e.yyx)+e.yxy*sdS(p+e.yxy)+e.xxx*sdS(p+e.xxx));}
 #endif
 float hitS(vec3 ro,vec3 rd,float tm,bool ins){
@@ -220,10 +223,10 @@ vec4 trace(vec3 ro,vec3 rd){
    float tS=hitS(ro,rd,1e-4,false),tG=rd.y<-1e-4?-ro.y/rd.y:INF,tT=INF,sT;vec3 nT;
    if(uTorch>.5)tT=hitT(ro,rd,nT,sT);
    float t=min(tS,min(tG,tT));
-   if(t>1e7){vec3 c=T*env(rd,key);L+=prim?c:min(c,vec3(uClampI));break;}
+   if(t>1e7){vec3 c=T*env(rd,key);L+=prim?c:lim(c,uClampI);break;}
    ro+=rd*t;
    if(t==tT){
-    if(sT<0.){if(dot(rd,nT)<0.)L+=min(T*uTC*.5,vec3(prim?24.:uClampI));break;}
+    if(sT<0.){if(dot(rd,nT)<0.)L+=lim(T*uTC*.5,prim?24.:uClampI);break;}
     float gv=smoothstep(.35,.5,abs(fract(sT*9.)-.5)*2.)*step(.46,sT)*step(sT,1.1);
     vec3 n=normalize(nT+rsph()*.16+uTA*gv*.35);if(dot(n,rd)>0.)n=nT;
     rd=reflect(rd,n);if(dot(rd,nT)<0.)rd=nT;T*=mix(vec3(.62,.63,.66),vec3(.2),gv);ro+=nT*.001;key=true;prim=false;if(max(T.r,T.g)<.02)break;continue;
@@ -267,18 +270,18 @@ vec4 trace(vec3 ro,vec3 rd){
     if(rnd()<gap&&rnd()<f){vec3 r=reflect(rd,nC);rd=normalize(r+rsph()*.05);key=true;}
     ro+=rd*.0025;continue;}
    if(kd==1){
-    T*=1.-.10*w;if(rnd()<min(.92,1.25*w)){rd=hgS(rd,.1);key=true;nee=false;if(uTorch>.5){L+=min(T*torchNEE(ro,rd,.0,ss,sa),vec3(uClampI));nee=true;}}
+    T*=1.-.10*w;if(rnd()<min(.92,1.25*w)){rd=hgS(rd,.1);key=true;nee=false;if(uTorch>.5){L+=lim(T*torchNEE(ro,rd,.0,ss,sa),uClampI);nee=true;}}
     ro+=rd*.0015;continue;}
    if(col){
     if(rnd()<ss/uMaj){
      float g=rnd()<fc?.15:uG;sc++;
-     if(uTorch>.5){L+=min(T*torchNEE(ro,rd,g,ss,sa),vec3(uClampI));nee=true;}
+     if(uTorch>.5){L+=lim(T*torchNEE(ro,rd,g,ss,sa),uClampI);nee=true;}
      rd=hgS(rd,g);
      if(sc>3){float q=clamp(max(T.r,max(T.g,T.b)),.03,.995);if(rnd()>q)break;T/=q;}
     }
    }else{
     vec3 n=nrm(ro);
-    if(uTorch>.5){vec3 e=ro-uTP;if(dot(e,e)<uTR*uTR*1.05){if(!nee)L+=min(T*uTC*.9,vec3(sc==0?24.:uClampI));break;}}
+    if(uTorch>.5){vec3 e=ro-uTP;if(dot(e,e)<uTR*uTR*1.05){if(!nee)L+=lim(T*uTC*.9,sc==0?24.:uClampI);break;}}
     vec3 ns=normalize(n+rsph()*uRough);float ci=dot(rd,ns);if(ci<=.001){ns=n;ci=max(dot(rd,n),.001);}
     float F=fr(ci,IOR);
     if(rnd()<F){rd=reflect(rd,ns);if(dot(rd,n)>0.)rd=reflect(rd,n);ro-=n*.0004;}
@@ -366,7 +369,9 @@ function material(s){
   let sa=hueSigma(s.hue+s.tone*.6).map(v=>v*k);const av=(sa[0]+sa[1]+sa[2])/3;
   sa=sa.map(v=>mix(av,v,mix(.42+.55*ink,1,br))+(1-br)*(1-br)*8.5*(1-.88*ink)*Math.pow(s.sat,2.6)+(1-br)*.55*s.sat*(1-.7*ink));
   const b0=mix(.07,.008,Math.pow(we,.7));
-  return {we,ink,ssr,g,ss,gv,cotS,cotA,cotB,cell,sa,sa0:[b0*1.25,b0*.8,b0*1.15],rough:mix(.055,.004,Math.pow(s.grain,.7)),
+  // 底色：一般翡翠帶極淡的綠；黃翡、紅翡的底子偏暖，否則會發橄欖綠
+  const dh=((s.hue+s.tone*.6-22+540)%360)-180,wm=Math.exp(-((dh/36)**2))*sstep(.05,.3,s.sat);
+  return {we,ink,ssr,g,ss,gv,cotS,cotA,cotB,cell,sa,sa0:[1.25,.8,1.15].map((v,i)=>b0*mix(v,[.6,1.1,2.2][i],wm)),rough:mix(.055,.004,Math.pow(s.grain,.7)),
     haze:.55,maj:Math.max(4.5,ss*(1+gv*1.75+.45)+cotS)};
 }
 
@@ -375,8 +380,9 @@ function sdf(p,shape){
   if(shape===0){const y=p[1]-CAB.bot-.001,h=y>0?CAB.top:CAB.bot,k0=Math.hypot(p[0]/CAB.a,y/h,p[2]/CAB.b),k1=Math.hypot(p[0]/CAB.a**2,y/h**2,p[2]/CAB.b**2);return k0*(k0-1)/Math.max(k1,1e-4);}
   const l=Math.hypot(p[0],p[2]);
   if(shape===1)return Math.hypot(l-TOR.R,p[1]-TOR.r-.001)-TOR.r;
-  const qx=Math.abs(l-KOU.mid)-(KOU.hw-KOU.rr),qy=Math.abs(p[1]-KOU.hh-.001)-(KOU.hh-KOU.rr);
-  return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-KOU.rr;
+  const x=l-KOU.mid,y=Math.abs(p[1]-KOU.hh-.001),qx=Math.abs(x)-(KOU.hw-KOU.rr),qy=y-(KOU.bh-KOU.rr);
+  const a=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-KOU.rr,b=Math.hypot(x,y+KOU.rc-KOU.hh)-KOU.rc,h=clamp(.5+.5*(a-b)/KOU.k,0,1);
+  return mix(b,a,h)+KOU.k*h*(1-h);
 }
 function normal(p,shape){const e=1e-3,f=(a,b,c)=>sdf([p[0]+a,p[1]+b,p[2]+c],shape);
   return V.norm([f(e,0,0)-f(-e,0,0),f(0,e,0)-f(0,-e,0),f(0,0,e)-f(0,0,-e)]);}
